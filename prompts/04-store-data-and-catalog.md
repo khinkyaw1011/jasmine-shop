@@ -1,6 +1,6 @@
 # 04 · Data map for every page, and the Jasmine catalog on the store
 
-Status: approved
+Status: done
 
 Request: "plan the data behind all of our pages design, which i've attached and show which parts come from wix store wix CMS or wox Members. Point out anything that has no data source yet. Then set up our store from the jasmine catalogs I've unzipped into the seed folder following its README but leaving the 3D models for later, and add the store data layer using the storefront part of the wox headless kit skill."
 
@@ -183,8 +183,8 @@ Who owns what: Wix owns products, categories, media and the cart. The kit's code
 3. [x] Extras: read the three docs pages in full, write `scripts/seed/catalog-extras.mjs`, and run it. (check: 36 sections created; each product shows its own Features, Materials and Care; the five sport categories have parent Sports. If Update Category can't change a parent, stop and ask.) Commit.
 4. [x] Read back through the deployed data layer: a script calls the preview pages, and `read-site.mjs` runs. (check: `/products/jasmine-court-1-retro` shows 2 photos, color swap, sizes 7–12, Design code, 3 sections with Court 1 Retro's own text; `/category/sports` lists 5 subcategories with images; `/category/new-arrivals` has 3 shoes.)
 5. [x] Chrome: nav filtered to Men, Women and Kids; home category tiles from Sports' children. (check: `npm run check`, `npm run build`; home and nav screenshots at 1440px and 390px.) Commit.
-6. [ ] Data layer check: kit storefront files diffed against kit 1.42.1 (only `cart-store.ts` differs: the owner's PostHog edits). (check: the diff script output.)
-7. [ ] Report: data map, seed result, the owner's delete list (9 plan-01 shoes + 12 samples, with ids) and the flagged photos.
+6. [x] Data layer check: kit storefront files diffed against kit 1.42.1 (only `cart-store.ts` differs: the owner's PostHog edits). (check: the diff script output.)
+7. [x] Report: data map, seed result, the owner's delete list (9 plan-01 shoes + 12 samples, with ids) and the flagged photos.
 
 ## Files
 
@@ -218,4 +218,24 @@ Who owns what: Wix owns products, categories, media and the cart. The kit's code
 
 ## Result
 
-_To be filled in at close-out._
+**Shipped (2026-12-08).**
+- The 12 catalog shoes are on the store as Jasmine products: 24 color photos linked to their colors, 3 sale prices and the optional Design code field.
+- Each product has its own Features, Materials and Care, in that order.
+- There are 11 categories. Lifestyle, Running, Basketball, Skate and Training (with images) sit under Sports, and New Arrivals (3) and Popular (4) are filled.
+- The nav shows Men, Women and Kids. The home "Shop by category" shows the 5 sports.
+- The storefront data layer was already deployed. 16 kit files were compared and are identical to kit 1.42.1, except `cart-store.ts` (the owner's uncommitted PostHog edits). No new data functions were needed.
+- `npm run check` and `npm run build` pass. Preview checks at 1440px and 390px: no overflow, no page errors, and picking a color swaps the photo.
+
+**Differed from the plan.**
+- **Category nesting** uses `POST /categories/v1/categories/{id}/move`, not Update Category. The categories recipe says Update Category ignores `parentCategory` (it returns 200 and nothing changes). The approved outcome is the same.
+- **Info sections**: Bulk Add Info Sections To Products puts each id it adds *first*, so they read back as Care, Materials, Features. The script now sends ids reversed and has a `--reorder` mode (Bulk Remove Info Sections From Products, then add again). It was run once on all 12.
+- **The first extras run hit a 429** while assigning sections. The script now retries a 429 with backoff and records finished products in `prompts/04-extras-result.json`.
+- **The catalog has three "was" prices** that the README's table doesn't mention (Meridian Premium, Nightshift High, Pacer 2). They were seeded as `compareAtPrice`.
+- **A commit included the owner's uncommitted PostHog lines** in `SiteLayout.astro`. The commit was amended to leave them out, and the working copy keeps them.
+
+**Lessons.**
+- Kit seed limits to know before seeding an export: info sections are named by their title (they're shared across products), categories are flat, and an existing category keeps its image.
+- Commit a file shared with someone's uncommitted work by staging only the lines that belong to the step.
+- Read a recipe for "move" before planning Update Category for it.
+
+**One-shot prompt.** "Seed .seed/kix-catalog with the kit as Jasmine products (unique info sections per product in catalog order, sports nested under Sports via the categories move call); keep the nav to Men/Women/Kids and the home tiles to the sports; write the data map of the designs to Stores, CMS and Members with the gaps."

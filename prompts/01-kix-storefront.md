@@ -2,6 +2,8 @@
 
 Status: approved
 
+Note (2026-12-08): the seed (`01-seed-plan.json`) is superseded by plan 04's catalog seed; its 9 shoes are to be deleted by the owner.
+
 Request: "build from the design to the attached files" (with a screenshot of the KIX design system: brand colors, typography, buttons, input fields, navigation, product card variations, thumbnails, selectors, badges, icons).
 
 ## Goal
