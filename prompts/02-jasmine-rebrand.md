@@ -1,4 +1,4 @@
-# 02 · Rebrand the storefront from KIX to JASMINE
+# 02 · Rebrand the storefront from KIX to Jasmine
 
 Status: approved
 
@@ -6,7 +6,7 @@ Builds on plan 01 (`01-kix-storefront.md`): same pages, components and design to
 
 ## Goal
 
-Every place a shopper sees the brand says JASMINE instead of KIX: the logo wordmark, nav, page titles, home and about copy, footer, and the product names in the Wix store.
+Every place a shopper sees the brand says Jasmine instead of KIX: the logo wordmark, nav, page titles, home and about copy, footer, and the product names in the Wix store.
 
 ## Out of scope
 
@@ -17,11 +17,11 @@ Every place a shopper sees the brand says JASMINE instead of KIX: the logo wordm
 
 ## Decisions
 
-- **Business name** in Wix site properties is already `JASMINE` (set 2026-12-07 at the owner's request).
-- **Wordmark:** same heavy italic capitals as the KIX mark (`.wordmark`), reading `JASMINE`. Header size reduced so it fits next to the cart and menu buttons at 390px; footer and brand-strip sizes reduced to fit their columns.
+- **Spelling:** the name is written "Jasmine" (title case) everywhere: wordmark, copy, Wix business name (owner, 2026-12-07; replaces an earlier all-caps JASMINE).
+- **Wordmark:** same heavy italic capitals as the KIX mark (`.wordmark`), reading `Jasmine`. Header size reduced so it fits next to the cart and menu buttons at 390px; footer and brand-strip sizes reduced to fit their columns.
 - **Products:** the 9 store products are renamed `Kix …` → `Jasmine …` (for example "Jasmine Stride 1 Retro"), and their slugs follow (`/products/jasmine-stride-1-retro`). Old `/products/kix-…` links stop working; the site isn't released yet, so no shopper has them.
-- **Copy:** "KIX" → "JASMINE" in UI copy; "KIX sneakers" → "JASMINE sneakers"; "The KIX lineup" → "The JASMINE lineup"; footer `© {year} JASMINE`. Tagline "Timeless style. Reimagined for today" is unchanged.
-- **Wix category text:** the Kids description "KIX classics sized for kids…" → "JASMINE classics sized for kids…".
+- **Copy:** "KIX" → "Jasmine" in UI copy; "KIX sneakers" → "Jasmine sneakers"; "The KIX lineup" → "The Jasmine lineup"; footer `© {year} Jasmine`. Tagline "Timeless style. Reimagined for today" is unchanged.
+- **Wix category text:** the Kids description "KIX classics sized for kids…" → "Jasmine classics sized for kids…".
 - **Seed plan** (`01-seed-plan.json`): product names and the Kids description updated too. The seed is idempotent **by name**, so a re-run with the old names would create 9 duplicate "Kix" products.
 - **Code comments** that say KIX (layout header comment, `global.css` heading) are updated so the code doesn't contradict the brand.
 
@@ -49,7 +49,7 @@ Every place a shopper sees the brand says JASMINE instead of KIX: the logo wordm
 ## Acceptance criteria
 
 - No `KIX` or `Kix` in `src/` or in any shopper-visible page.
-- The header shows `JASMINE` in the italic wordmark at 1440px and 390px without wrapping or overlapping the cart/menu buttons.
+- The header shows `Jasmine` in the italic wordmark at 1440px and 390px without wrapping or overlapping the cart/menu buttons.
 - Product pages live at `/products/jasmine-…`; product cards, the cart drawer and checkout show `Jasmine …` names.
 - `npm run check` and `npm run build` pass.
 

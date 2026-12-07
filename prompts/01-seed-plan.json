@@ -142,6 +142,6 @@
   "categoryDetails": {
     "Men": { "description": "Court, skate, running and trail sneakers in men's sizes.", "imagePrompt": "Studio photo of a pair of men's retro leather sneakers, white with red accents, three-quarter view, on a solid pale mint background (#CDEBE6), soft diffused light, minimalist e-commerce style, no text, no logos, no watermarks" },
     "Women": { "description": "Everyday trainers, runners and court classics in women's sizes.", "imagePrompt": "Studio photo of a pair of women's knit running sneakers, soft pink and grey, three-quarter view, on a solid soft peach background (#F7D9AE), soft diffused light, minimalist e-commerce style, no text, no logos, no watermarks" },
-    "Kids": { "description": "JASMINE classics sized for kids, with easy straps and grippy soles.", "imagePrompt": "Studio photo of a pair of small kids sneakers with hook-and-loop straps, white and red, three-quarter view, on a solid soft pink background (#F8C9CC), soft diffused light, minimalist e-commerce style, no text, no logos, no watermarks" }
+    "Kids": { "description": "Jasmine classics sized for kids, with easy straps and grippy soles.", "imagePrompt": "Studio photo of a pair of small kids sneakers with hook-and-loop straps, white and red, three-quarter view, on a solid soft pink background (#F8C9CC), soft diffused light, minimalist e-commerce style, no text, no logos, no watermarks" }
   }
 }
