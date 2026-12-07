@@ -35,7 +35,7 @@ Every place a shopper sees the brand says JASMINE instead of KIX: the logo wordm
 ## Steps
 
 1. [x] **Code rebrand:** replace KIX in the 6 files; resize the wordmark for the header, footer and brand strip. Check: `npm run check`, `npm run build`, and grep finds no `KIX`/`Kix` in `src/`. Commit.
-2. [ ] **Seed plan:** rename the 9 products and the Kids description in `prompts/01-seed-plan.json`; validate offline with `validateProducts`. Commit.
+2. [x] **Seed plan:** rename the 9 products and the Kids description in `prompts/01-seed-plan.json`; validate offline with `validateProducts`. Commit.
 3. [ ] **Store data:** rename the 9 products (name + slug) and update the Kids category description in Wix; read them back. Check: 9 products named `Jasmine …`, none named `Kix …`, product count still 21.
 4. [ ] **Visual check:** preview build; screenshots of home, shop, Men and a product page at 1440px and 390px; no sideways scroll; header wordmark fits at 390px; add-to-cart opens the drawer with the renamed product.
 5. [ ] **Release** with everything else (one release at the end, as agreed), after plan 03 or when the owner asks.

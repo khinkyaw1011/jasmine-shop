@@ -1,0 +1,147 @@
+{
+  "currency": "USD",
+  "products": [
+    {
+      "name": "Jasmine Stride 1 Retro",
+      "description": "<p>A modern classic with heritage details and premium materials.</p><p>Leather upper, stitched overlays and a cushioned cupsole.</p>",
+      "price": 229,
+      "quantity": 20,
+      "ribbon": "New Release",
+      "imagePrompt": "Studio product photo of a single retro leather low-top sneaker, white with red accents, side profile, centered, on a solid warm beige background (#EDE3DB), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "White/Red", "colorCode": "#F2F0EC" },
+          { "name": "Black", "colorCode": "#111111" },
+          { "name": "Sail", "colorCode": "#E9DFCF" }
+        ] },
+        { "name": "Size", "choices": ["US 7", "US 8", "US 9", "US 10", "US 11", "US 12"] }
+      ],
+      "infoSections": [{ "title": "Care", "description": "Wipe clean with a damp cloth. Air dry away from direct heat." }]
+    },
+    {
+      "name": "Jasmine Court One High",
+      "description": "<p>A clean high-top court shoe with a padded collar and a grippy rubber cupsole.</p>",
+      "price": 89,
+      "quantity": 20,
+      "imagePrompt": "Studio product photo of a single canvas high-top court sneaker, off-white with a black sole stripe, side profile, centered, on a solid pale mint background (#CDEBE6), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "Chalk", "colorCode": "#F4F1EA" },
+          { "name": "Black", "colorCode": "#111111" }
+        ] },
+        { "name": "Size", "choices": ["US 7", "US 8", "US 9", "US 10", "US 11", "US 12"] }
+      ]
+    },
+    {
+      "name": "Jasmine Skate Zoom Drift",
+      "description": "<p>A low-profile skate shoe with a suede toe cap and a responsive cushioned insole.</p>",
+      "price": 229,
+      "quantity": 20,
+      "imagePrompt": "Studio product photo of a single suede skate sneaker, tan and orange, side profile, centered, on a solid soft peach background (#F7D9AE), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "Tan", "colorCode": "#C89B6D" },
+          { "name": "Navy", "colorCode": "#1F2A44" }
+        ] },
+        { "name": "Size", "choices": ["US 7", "US 8", "US 9", "US 10", "US 11", "US 12"] }
+      ]
+    },
+    {
+      "name": "Jasmine Span II Premium",
+      "description": "<p>A premium runner with a layered mesh and suede upper on a full-length foam midsole.</p>",
+      "price": 309,
+      "compareAtPrice": 369,
+      "quantity": 20,
+      "ribbon": "16% Off",
+      "imagePrompt": "Studio product photo of a single premium running sneaker with layered mesh and suede, pink and grey, side profile, centered, on a solid soft pink background (#F8C9CC), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "Rose", "colorCode": "#E8A3A8" },
+          { "name": "Grey", "colorCode": "#9AA0A6" }
+        ] },
+        { "name": "Size", "choices": ["US 7", "US 8", "US 9", "US 10", "US 11", "US 12"] }
+      ]
+    },
+    {
+      "name": "Jasmine Glide Premium",
+      "description": "<p>A sleek everyday trainer with a knit upper and a soft, springy midsole.</p>",
+      "price": 189,
+      "quantity": 20,
+      "imagePrompt": "Studio product photo of a single sleek knit everyday trainer sneaker, black with a white sole, side profile, centered, on a solid warm beige background (#EDE3DB), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "Black", "colorCode": "#111111" },
+          { "name": "Bone", "colorCode": "#E6DDCB" },
+          { "name": "Olive", "colorCode": "#5C6B3C" }
+        ] },
+        { "name": "Size", "choices": ["US 7", "US 8", "US 9", "US 10", "US 11", "US 12"] }
+      ]
+    },
+    {
+      "name": "Jasmine Runner Lite",
+      "description": "<p>A lightweight running shoe with a breathable mesh upper for daily miles.</p>",
+      "price": 139,
+      "quantity": 20,
+      "imagePrompt": "Studio product photo of a single lightweight mesh running sneaker, light blue with white, side profile, centered, on a solid pale mint background (#CDEBE6), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "Sky", "colorCode": "#9EC5E8" },
+          { "name": "White", "colorCode": "#F5F5F5" }
+        ] },
+        { "name": "Size", "choices": ["US 5", "US 6", "US 7", "US 8", "US 9", "US 10"] }
+      ]
+    },
+    {
+      "name": "Jasmine Trail Mid",
+      "description": "<p>A mid-cut trail shoe with a lugged outsole and a water-resistant upper.</p>",
+      "price": 169,
+      "quantity": 20,
+      "imagePrompt": "Studio product photo of a single mid-cut trail hiking sneaker, olive green and brown with a chunky lugged sole, side profile, centered, on a solid soft peach background (#F7D9AE), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "Olive", "colorCode": "#5C6B3C" },
+          { "name": "Charcoal", "colorCode": "#3A3A3A" }
+        ] },
+        { "name": "Size", "choices": ["US 7", "US 8", "US 9", "US 10", "US 11", "US 12"] }
+      ]
+    },
+    {
+      "name": "Jasmine Mini Stride",
+      "description": "<p>The Stride 1 Retro, sized for kids, with an easy hook-and-loop strap.</p>",
+      "price": 69,
+      "quantity": 20,
+      "imagePrompt": "Studio product photo of a single small kids retro low-top sneaker with a hook-and-loop strap, white with red accents, side profile, centered, on a solid soft pink background (#F8C9CC), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "White/Red", "colorCode": "#F2F0EC" },
+          { "name": "Black", "colorCode": "#111111" }
+        ] },
+        { "name": "Size", "choices": ["11C", "12C", "13C", "1Y", "2Y", "3Y"] }
+      ]
+    },
+    {
+      "name": "Jasmine Court One Junior",
+      "description": "<p>The Court One High for kids, with a padded collar and a grippy rubber sole.</p>",
+      "price": 59,
+      "quantity": 20,
+      "imagePrompt": "Studio product photo of a single small kids canvas high-top court sneaker, yellow with a white sole, side profile, centered, on a solid warm beige background (#EDE3DB), soft diffused light, subtle floor shadow, minimalist e-commerce style, no text, no logos, no watermarks",
+      "options": [
+        { "name": "Color", "type": "color", "choices": [
+          { "name": "Sunshine", "colorCode": "#F6C445" },
+          { "name": "Chalk", "colorCode": "#F4F1EA" }
+        ] },
+        { "name": "Size", "choices": ["11C", "12C", "13C", "1Y", "2Y", "3Y"] }
+      ]
+    }
+  ],
+  "categories": {
+    "Men": ["Jasmine Stride 1 Retro", "Jasmine Court One High", "Jasmine Skate Zoom Drift", "Jasmine Span II Premium", "Jasmine Glide Premium", "Jasmine Trail Mid"],
+    "Women": ["Jasmine Stride 1 Retro", "Jasmine Court One High", "Jasmine Span II Premium", "Jasmine Glide Premium", "Jasmine Runner Lite"],
+    "Kids": ["Jasmine Mini Stride", "Jasmine Court One Junior"]
+  },
+  "categoryDetails": {
+    "Men": { "description": "Court, skate, running and trail sneakers in men's sizes.", "imagePrompt": "Studio photo of a pair of men's retro leather sneakers, white with red accents, three-quarter view, on a solid pale mint background (#CDEBE6), soft diffused light, minimalist e-commerce style, no text, no logos, no watermarks" },
+    "Women": { "description": "Everyday trainers, runners and court classics in women's sizes.", "imagePrompt": "Studio photo of a pair of women's knit running sneakers, soft pink and grey, three-quarter view, on a solid soft peach background (#F7D9AE), soft diffused light, minimalist e-commerce style, no text, no logos, no watermarks" },
+    "Kids": { "description": "JASMINE classics sized for kids, with easy straps and grippy soles.", "imagePrompt": "Studio photo of a pair of small kids sneakers with hook-and-loop straps, white and red, three-quarter view, on a solid soft pink background (#F8C9CC), soft diffused light, minimalist e-commerce style, no text, no logos, no watermarks" }
+  }
+}
