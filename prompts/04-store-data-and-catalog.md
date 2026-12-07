@@ -182,7 +182,7 @@ Who owns what: Wix owns products, categories, media and the cart. The kit's code
 2. [x] Seed: run `seed-storefront.mjs prompts/04-seed-plan.json`. (check: exit 0; 12 created; `failures`, `imageFailures` and `choiceImageFailures` empty; `choiceImagesLinked` = 24. A miss is fixed by re-running the same plan, per SEED.md.) Commit the result file.
 3. [x] Extras: read the three docs pages in full, write `scripts/seed/catalog-extras.mjs`, and run it. (check: 36 sections created; each product shows its own Features, Materials and Care; the five sport categories have parent Sports. If Update Category can't change a parent, stop and ask.) Commit.
 4. [x] Read back through the deployed data layer: a script calls the preview pages, and `read-site.mjs` runs. (check: `/products/jasmine-court-1-retro` shows 2 photos, color swap, sizes 7–12, Design code, 3 sections with Court 1 Retro's own text; `/category/sports` lists 5 subcategories with images; `/category/new-arrivals` has 3 shoes.)
-5. [ ] Chrome: nav filtered to Men, Women and Kids; home category tiles from Sports' children. (check: `npm run check`, `npm run build`; home and nav screenshots at 1440px and 390px.) Commit.
+5. [x] Chrome: nav filtered to Men, Women and Kids; home category tiles from Sports' children. (check: `npm run check`, `npm run build`; home and nav screenshots at 1440px and 390px.) Commit.
 6. [ ] Data layer check: kit storefront files diffed against kit 1.42.1 (only `cart-store.ts` differs: the owner's PostHog edits). (check: the diff script output.)
 7. [ ] Report: data map, seed result, the owner's delete list (9 plan-01 shoes + 12 samples, with ids) and the flagged photos.
 

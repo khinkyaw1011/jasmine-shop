@@ -18,11 +18,14 @@ interface Props {
 }
 const { title, description } = Astro.props;
 
-// Top-level categories, in the owner's order. Non-fatal: the Shop link still reaches everything.
+// The shopper-facing top-level categories (plan 04: Men, Women, Kids, as in the designs; Sports,
+// New Arrivals and Popular are top-level too but feed the home page), in the owner's order.
+// Non-fatal: the Shop link still reaches everything.
+const NAV_SLUGS = ["men", "women", "kids"];
 let navCategories: Category[] = [];
 try {
   navCategories = (await fetchCategories())
-    .filter((c) => c.parentId === null)
+    .filter((c) => c.parentId === null && NAV_SLUGS.includes(c.slug))
     .sort((a, b) => a.index - b.index || a.name.localeCompare(b.name))
     .slice(0, 6);
 } catch {
