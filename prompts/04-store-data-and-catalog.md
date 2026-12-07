@@ -178,7 +178,7 @@ Who owns what: Wix owns products, categories, media and the cart. The kit's code
 
 ## Steps
 
-1. [ ] Converter: `scripts/seed/catalog-to-plan.mjs` → `prompts/04-seed-plan.json`. (check: 12 products, 0 "Kix" strings, 24 color photos that exist on disk, 3 compareAtPrices, categories Men 6 / Women 5 / Kids 1 / Sports 12 / New Arrivals 3 / Popular 4 / Lifestyle 4 / Running 2 / Basketball 2 / Skate 2 / Training 2.) Commit.
+1. [x] Converter: `scripts/seed/catalog-to-plan.mjs` → `prompts/04-seed-plan.json`. (check: 12 products, 0 "Kix" strings, 24 color photos that exist on disk, 3 compareAtPrices, categories Men 6 / Women 5 / Kids 1 / Sports 12 / New Arrivals 3 / Popular 4 / Lifestyle 4 / Running 2 / Basketball 2 / Skate 2 / Training 2.) Commit.
 2. [ ] Seed: run `seed-storefront.mjs prompts/04-seed-plan.json`. (check: exit 0; 12 created; `failures`, `imageFailures` and `choiceImageFailures` empty; `choiceImagesLinked` = 24. A miss is fixed by re-running the same plan, per SEED.md.) Commit the result file.
 3. [ ] Extras: read the three docs pages in full, write `scripts/seed/catalog-extras.mjs`, and run it. (check: 36 sections created; each product shows its own Features, Materials and Care; the five sport categories have parent Sports. If Update Category can't change a parent, stop and ask.) Commit.
 4. [ ] Read back through the deployed data layer: a script calls the preview pages, and `read-site.mjs` runs. (check: `/products/jasmine-court-1-retro` shows 2 photos, color swap, sizes 7–12, Design code, 3 sections with Court 1 Retro's own text; `/category/sports` lists 5 subcategories with images; `/category/new-arrivals` has 3 shoes.)

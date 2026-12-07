@@ -1,0 +1,676 @@
+{
+  "products": [
+    {
+      "name": "Jasmine Circuit Trainer",
+      "description": "<p>One shoe for every station. Light, flexible and quick from warm-up to cool-down.</p><p>Flex grooves in the sole move with your foot on every rep.</p>",
+      "price": 99,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Cloud White",
+              "colorCode": "#F4F4F1",
+              "imagePath": ".seed/kix-catalog/products/kix-circuit-trainer/photos/cloud-white.png",
+              "altText": "Jasmine Circuit Trainer in Cloud White"
+            },
+            {
+              "name": "Coral Glow",
+              "colorCode": "#F08A7E",
+              "imagePath": ".seed/kix-catalog/products/kix-circuit-trainer/photos/coral-glow.png",
+              "altText": "Jasmine Circuit Trainer in Coral Glow"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "5",
+            "5.5",
+            "6",
+            "6.5",
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "10"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Court 1 Retro",
+      "description": "<p>Court heritage, cut high. Full-grain leather and a padded collar carry the classic shape into every day.</p><p>A cupsole with a pivot circle grips clean on court and city streets alike. Lace it tight, roll out, repeat.</p>",
+      "price": 229,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Team Red / White",
+              "colorCode": "#B3202A",
+              "imagePath": ".seed/kix-catalog/products/kix-court-1-retro/photos/team-red-white.png",
+              "altText": "Jasmine Court 1 Retro in Team Red / White"
+            },
+            {
+              "name": "Black / Sail",
+              "colorCode": "#1F1F1F",
+              "imagePath": ".seed/kix-catalog/products/kix-court-1-retro/photos/black-sail.png",
+              "altText": "Jasmine Court 1 Retro in Black / Sail"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "11",
+            "12"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Drill TR",
+      "description": "<p>Lift, jump, sprint, repeat. A wide, stable base keeps you grounded through every set.</p><p>Side support wraps the midfoot for quick cuts and lateral moves.</p>",
+      "price": 109,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Black / Blaze",
+              "colorCode": "#1C1C1C",
+              "imagePath": ".seed/kix-catalog/products/kix-drill-tr/photos/black-blaze.png",
+              "altText": "Jasmine Drill TR in Black / Blaze"
+            },
+            {
+              "name": "Stone",
+              "colorCode": "#BDB6A8",
+              "imagePath": ".seed/kix-catalog/products/kix-drill-tr/photos/stone.png",
+              "altText": "Jasmine Drill TR in Stone"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "11",
+            "12"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Meridian Premium",
+      "description": "<p>Clean lines for long days. Premium leather and a soft-touch lining keep it easy from morning to night.</p><p>The low-profile cupsole moves with you and goes with everything.</p>",
+      "price": 159,
+      "compareAtPrice": 185,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Sail / Black",
+              "colorCode": "#EDE6D6",
+              "imagePath": ".seed/kix-catalog/products/kix-meridian-premium/photos/sail-black.png",
+              "altText": "Jasmine Meridian Premium in Sail / Black"
+            },
+            {
+              "name": "White / Sage",
+              "colorCode": "#A9C2A4",
+              "imagePath": ".seed/kix-catalog/products/kix-meridian-premium/photos/white-sage.png",
+              "altText": "Jasmine Meridian Premium in White / Sage"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "5",
+            "5.5",
+            "6",
+            "6.5",
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "10"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Mini Court",
+      "description": "<p>Big style, small sizes. The court classic, made for playgrounds and first days.</p><p>A hook-and-loop strap makes on and off easy for little hands.</p>",
+      "price": 69,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Royal Purple",
+              "colorCode": "#5E35B1",
+              "imagePath": ".seed/kix-catalog/products/kix-mini-court/photos/royal-purple.png",
+              "altText": "Jasmine Mini Court in Royal Purple"
+            },
+            {
+              "name": "Sky Blue",
+              "colorCode": "#8EC5E8",
+              "imagePath": ".seed/kix-catalog/products/kix-mini-court/photos/sky-blue.png",
+              "altText": "Jasmine Mini Court in Sky Blue"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "1Y",
+            "2Y",
+            "3Y",
+            "4Y",
+            "5Y",
+            "6Y",
+            "7Y"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Nightshift High",
+      "description": "<p>Dark mode, full speed. A sleek leather high-top that moves from late runs to late nights.</p><p>Responsive foam and a herringbone outsole keep the court in your control.</p>",
+      "price": 189,
+      "compareAtPrice": 220,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Black / White",
+              "colorCode": "#151515",
+              "imagePath": ".seed/kix-catalog/products/kix-nightshift-high/photos/black-white.png",
+              "altText": "Jasmine Nightshift High in Black / White"
+            },
+            {
+              "name": "Black / Crimson",
+              "colorCode": "#8E1B24",
+              "imagePath": ".seed/kix-catalog/products/kix-nightshift-high/photos/black-crimson.png",
+              "altText": "Jasmine Nightshift High in Black / Crimson"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "11",
+            "12"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Orbit High",
+      "description": "<p>Bold color, big moves. A high-top with a strap that snaps your fit into place.</p><p>Lightweight foam keeps every step springy, from first bell to last call.</p>",
+      "price": 119,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Grape / Teal",
+              "colorCode": "#5B2A86",
+              "imagePath": ".seed/kix-catalog/products/kix-orbit-high/photos/grape-teal.png",
+              "altText": "Jasmine Orbit High in Grape / Teal"
+            },
+            {
+              "name": "Petal Pink",
+              "colorCode": "#F2B5C4",
+              "imagePath": ".seed/kix-catalog/products/kix-orbit-high/photos/petal-pink.png",
+              "altText": "Jasmine Orbit High in Petal Pink"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "5",
+            "5.5",
+            "6",
+            "6.5",
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "10"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Pacer 2",
+      "description": "<p>Faster every run. A lighter knit upper and a rocker-shaped sole roll you forward.</p><p>A durable rubber outsole grips wet and dry roads.</p>",
+      "price": 149,
+      "compareAtPrice": 170,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Graphite / Volt",
+              "colorCode": "#3A3D42",
+              "imagePath": ".seed/kix-catalog/products/kix-pacer-2/photos/graphite-volt.png",
+              "altText": "Jasmine Pacer 2 in Graphite / Volt"
+            },
+            {
+              "name": "Ocean Blue",
+              "colorCode": "#2B6CB0",
+              "imagePath": ".seed/kix-catalog/products/kix-pacer-2/photos/ocean-blue.png",
+              "altText": "Jasmine Pacer 2 in Ocean Blue"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "11",
+            "12"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Sandlot Suede",
+      "description": "<p>Low, loose and ready to roll. Brushed suede wears in, not out.</p><p>A grippy rubber sole and padded collar keep you steady from first push to last trick.</p>",
+      "price": 119,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Wheat",
+              "colorCode": "#C8955A",
+              "imagePath": ".seed/kix-catalog/products/kix-sandlot-suede/photos/wheat.png",
+              "altText": "Jasmine Sandlot Suede in Wheat"
+            },
+            {
+              "name": "Mocha",
+              "colorCode": "#6E4B34",
+              "imagePath": ".seed/kix-catalog/products/kix-sandlot-suede/photos/mocha.png",
+              "altText": "Jasmine Sandlot Suede in Mocha"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "11",
+            "12"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Strap High LX",
+      "description": "<p>Locked in. Lifted up. Two straps and a padded high collar keep every move secure.</p><p>Bold suede panels and a foam-cushioned sole bring the energy from park to party.</p>",
+      "price": 179,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Berry / Pink Foam",
+              "colorCode": "#A3194F",
+              "imagePath": ".seed/kix-catalog/products/kix-strap-high-lx/photos/berry-pink-foam.png",
+              "altText": "Jasmine Strap High LX in Berry / Pink Foam"
+            },
+            {
+              "name": "Burgundy / Sail",
+              "colorCode": "#6B1F2E",
+              "imagePath": ".seed/kix-catalog/products/kix-strap-high-lx/photos/burgundy-sail.png",
+              "altText": "Jasmine Strap High LX in Burgundy / Sail"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "5",
+            "5.5",
+            "6",
+            "6.5",
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "10"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Summit High",
+      "description": "<p>Built for the climb, made for the street. Soft suede and a hook-and-loop ankle strap lock you in.</p><p>The gum rubber sole adds warm contrast and steady grip from the first step to the last.</p>",
+      "price": 139,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Forest / Gum",
+              "colorCode": "#2F4A3A",
+              "imagePath": ".seed/kix-catalog/products/kix-summit-high/photos/forest-gum.png",
+              "altText": "Jasmine Summit High in Forest / Gum"
+            },
+            {
+              "name": "Navy / Gum",
+              "colorCode": "#1F2A44",
+              "imagePath": ".seed/kix-catalog/products/kix-summit-high/photos/navy-gum.png",
+              "altText": "Jasmine Summit High in Navy / Gum"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "11",
+            "12"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    },
+    {
+      "name": "Jasmine Tempo Run",
+      "description": "<p>Find your pace and keep it. Breathable mesh and a springy foam midsole carry you mile after mile.</p><p>Reflective details keep you seen when the light fades.</p>",
+      "price": 139,
+      "inStock": true,
+      "options": [
+        {
+          "name": "Color",
+          "type": "color",
+          "choices": [
+            {
+              "name": "Silver / Sky",
+              "colorCode": "#C5CAD1",
+              "imagePath": ".seed/kix-catalog/products/kix-tempo-run/photos/silver-sky.png",
+              "altText": "Jasmine Tempo Run in Silver / Sky"
+            },
+            {
+              "name": "Lavender Mist",
+              "colorCode": "#C9BBE8",
+              "imagePath": ".seed/kix-catalog/products/kix-tempo-run/photos/lavender-mist.png",
+              "altText": "Jasmine Tempo Run in Lavender Mist"
+            }
+          ]
+        },
+        {
+          "name": "Size",
+          "choices": [
+            "5",
+            "5.5",
+            "6",
+            "6.5",
+            "7",
+            "7.5",
+            "8",
+            "8.5",
+            "9",
+            "10"
+          ]
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "Design code",
+          "type": "text",
+          "mandatory": false,
+          "maxChars": 20
+        }
+      ]
+    }
+  ],
+  "categories": {
+    "Kids": [
+      "Jasmine Mini Court"
+    ],
+    "Men": [
+      "Jasmine Court 1 Retro",
+      "Jasmine Drill TR",
+      "Jasmine Nightshift High",
+      "Jasmine Pacer 2",
+      "Jasmine Sandlot Suede",
+      "Jasmine Summit High"
+    ],
+    "New Arrivals": [
+      "Jasmine Court 1 Retro",
+      "Jasmine Strap High LX",
+      "Jasmine Summit High"
+    ],
+    "Popular": [
+      "Jasmine Meridian Premium",
+      "Jasmine Nightshift High",
+      "Jasmine Orbit High",
+      "Jasmine Sandlot Suede"
+    ],
+    "Sports": [
+      "Jasmine Circuit Trainer",
+      "Jasmine Court 1 Retro",
+      "Jasmine Drill TR",
+      "Jasmine Meridian Premium",
+      "Jasmine Mini Court",
+      "Jasmine Nightshift High",
+      "Jasmine Orbit High",
+      "Jasmine Pacer 2",
+      "Jasmine Sandlot Suede",
+      "Jasmine Strap High LX",
+      "Jasmine Summit High",
+      "Jasmine Tempo Run"
+    ],
+    "Women": [
+      "Jasmine Circuit Trainer",
+      "Jasmine Meridian Premium",
+      "Jasmine Orbit High",
+      "Jasmine Strap High LX",
+      "Jasmine Tempo Run"
+    ],
+    "Basketball": [
+      "Jasmine Nightshift High",
+      "Jasmine Summit High"
+    ],
+    "Lifestyle": [
+      "Jasmine Court 1 Retro",
+      "Jasmine Meridian Premium",
+      "Jasmine Mini Court",
+      "Jasmine Orbit High"
+    ],
+    "Running": [
+      "Jasmine Pacer 2",
+      "Jasmine Tempo Run"
+    ],
+    "Skate": [
+      "Jasmine Sandlot Suede",
+      "Jasmine Strap High LX"
+    ],
+    "Training": [
+      "Jasmine Circuit Trainer",
+      "Jasmine Drill TR"
+    ]
+  },
+  "categoryDetails": {
+    "Basketball": {
+      "imagePath": ".seed/kix-catalog/categories/basketball.png"
+    },
+    "Lifestyle": {
+      "imagePath": ".seed/kix-catalog/categories/lifestyle.png"
+    },
+    "Running": {
+      "imagePath": ".seed/kix-catalog/categories/running.png"
+    },
+    "Skate": {
+      "imagePath": ".seed/kix-catalog/categories/skate.png"
+    },
+    "Training": {
+      "imagePath": ".seed/kix-catalog/categories/training.png"
+    }
+  }
+}
