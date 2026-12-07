@@ -14,7 +14,7 @@ export default function AccountView({ initialMember }: AccountViewProps) {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-md" aria-busy="true">
+      <div className="max-w-md" aria-busy="true">
         <div className="h-40 animate-pulse rounded-lg bg-secondary" />
       </div>
     );
@@ -25,7 +25,7 @@ export default function AccountView({ initialMember }: AccountViewProps) {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-lg border border-border p-8">
+    <div className="max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
       <div className="flex items-center gap-4">
         {/* Jasmine: shared avatar, falls back to the initial when the photo fails to load (plan 03). */}
         <Avatar photoUrl={member?.photoUrl} name={member?.displayName} className="h-16 w-16 text-xl" />
@@ -44,12 +44,8 @@ export default function AccountView({ initialMember }: AccountViewProps) {
         </p>
       )}
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
-      <button
-        type="button"
-        onClick={() => void logout()}
-        className="mt-6 rounded-control border border-border px-5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
-      >
-        Log out
+      <button type="button" onClick={() => void logout("/")} className="btn-secondary mt-6">
+        Sign out
       </button>
     </div>
   );

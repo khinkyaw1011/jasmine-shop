@@ -9,7 +9,18 @@ import AccountView from "./AccountView";
 
 export default function AccountPage() {
   return (
-    <RequireAuth>
+    <RequireAuth
+      fallback={
+        <div className="max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
+          <p className="font-semibold">Sign in to see your account</p>
+          <p className="mt-1 text-sm text-muted-foreground">Your profile and sign-in details live here.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="/login?returnTo=%2Faccount" className="btn-primary">Sign in</a>
+            <a href="/signup?returnTo=%2Faccount" className="btn-secondary">Create account</a>
+          </div>
+        </div>
+      }
+    >
       <AccountView />
     </RequireAuth>
   );
