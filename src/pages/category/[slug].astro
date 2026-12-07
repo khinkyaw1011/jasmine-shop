@@ -1,0 +1,68 @@
+---
+// A category is a Wix item page: its own URL, owner-editable SEO, in the sitemap.
+// It mounts the same ShopView as /shop, scoped to this category.
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import ShopView from "../../components/storefront/ShopView";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { fetchCategoryBySlug, fetchProductsByCategory, fetchCategories } from "../../wix/storefront/catalog";
+import type { Category, ProductSummary } from "../../wix/storefront/types";
+import { WIX_APPS } from "@wix/essentials";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+
+export const wixMetadata = {
+  appDefId: WIX_APPS.checkoutAndOrders.id,
+  pageIdentifier: WIX_APPS.checkoutAndOrders.categoryPageMetadata.pageIdentifier,
+  identifiers: { slug: WIX_APPS.checkoutAndOrders.categoryPageMetadata.identifiers.collection },
+};
+
+const slug = Astro.params.slug!;
+const forwardedUrl = Astro.request.headers.get("x-wix-forwarded-url");
+const pageUrl =
+  forwardedUrl && URL.canParse(forwardedUrl) && /^https?:$/.test(new URL(forwardedUrl).protocol)
+    ? forwardedUrl
+    : Astro.url.href;
+
+let category: Category | null = null;
+let products: ProductSummary[] = [];
+let categories: Category[] = [];
+let seoTagsServiceConfig = null;
+try {
+  category = await fetchCategoryBySlug(slug);
+  if (category) {
+    // A sub-category is its own SEO item type (the owner's settings differ per type).
+    const itemType = category.parentId ? seoTags.ItemType.STORES_SUB_CATEGORY : seoTags.ItemType.STORES_CATEGORY;
+    [products, categories, seoTagsServiceConfig] = await Promise.all([
+      fetchProductsByCategory(category.id, { limit: 24 }),
+      fetchCategories(),
+      loadSEOTagsServiceConfig({ pageUrl, itemType, itemData: { slug } }),
+    ]);
+  }
+} catch {
+  // Guarded: an unhandled SSR throw truncates the response mid-stream.
+}
+
+// A missing or hidden category is a real 404, never a fallback to all products.
+if (!category) {
+  return new Response(null, { status: 404 });
+}
+---
+<SiteLayout title={category.name}>
+  <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />
+  <div class="mx-auto max-w-[1440px] px-5 pt-6 md:px-10 md:pt-10">
+    <Breadcrumbs
+      crumbs={[{ name: "Shop", href: "/shop" }, ...category.breadcrumbs.map((b) => ({ name: b.name, href: `/category/${b.slug}` }))]}
+      current={category.name}
+    />
+    <div class="mt-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h1 class="text-h2 font-bold md:text-h1">{category.name}</h1>
+        {category.description && <p class="mt-2 max-w-xl text-muted-foreground">{category.description}</p>}
+      </div>
+    </div>
+    <div class="mt-8">
+      <ShopView client:load initialProducts={products} initialCategories={categories} initialCategoryId={category.id} />
+    </div>
+  </div>
+</SiteLayout>

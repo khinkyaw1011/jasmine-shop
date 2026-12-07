@@ -1,52 +1,138 @@
 ---
-import { productsV3 } from '@wix/stores';
-import { members } from '@wix/members';
-import Layout from '../layouts/Layout.astro';
-import AppIsland from '../components/AppIsland.jsx';
+import SiteLayout from "../layouts/SiteLayout.astro";
+import ProductGrid from "../components/storefront/ProductGrid";
+import { fetchProducts, fetchCategories, fetchProductsByCategory } from "../wix/storefront/catalog";
+import { imgAttrs } from "../wix/media";
+import type { Category, ProductSummary } from "../wix/storefront/types";
 
-let products = [];
-let member = null;
-
+let products: ProductSummary[] = [];
+let categories: Category[] = [];
+let failed = false;
 try {
-  const res = await productsV3
-    .queryProducts({
-      fields: ['CURRENCY', 'PLAIN_DESCRIPTION', 'VARIANT_OPTION_CHOICE_NAMES'],
-    })
-    .limit(50)
-    .find();
-  // Serialize only the fields the island actually renders.
-  products = (res.items ?? []).map((p) => ({
-    _id: p._id,
-    name: p.name,
-    plainDescription: p.plainDescription ?? '',
-    media: p.media?.main ? { main: { image: p.media.main.image ?? null } } : null,
-    formattedPrice: p.actualPriceRange?.minValue?.formattedAmount ?? '',
-    options: (p.options ?? []).map((o) => ({
-      name: o.name,
-      choices: (o.choicesSettings?.choices ?? []).map((c) => c.name),
-    })),
-    variants: (p.variantsInfo?.variants ?? []).map((v) => ({
-      _id: v._id,
-      formattedPrice: v.price?.actualPrice?.formattedAmount ?? '',
-      inStock: v.inventoryStatus?.inStock ?? true,
-      choices: (v.choices ?? []).map((c) => ({
-        optionName: c.optionChoiceNames?.optionName ?? '',
-        choiceName: c.optionChoiceNames?.choiceName ?? '',
-      })),
-    })),
-  }));
-} catch {}
+  [products, categories] = await Promise.all([fetchProducts({ limit: 12 }), fetchCategories()]);
+} catch {
+  failed = true;
+}
 
-try {
-  const { member: m } = await members.getCurrentMember({ fieldsets: ['FULL'] });
-  if (m) {
-    member = {
-      loginEmail: m.loginEmail ?? null,
-      profile: { nickname: m.profile?.nickname ?? null },
-    };
-  }
-} catch {}
+// Hero: the product the merchant ribboned "New…", else the first product.
+const hero = products.find((p) => p.ribbons.some((r) => /^new\b/i.test(r))) ?? products[0] ?? null;
+const lineup = products.filter((p) => p.id !== hero?.id).slice(0, 4);
+
+// Category tiles: top-level categories; each image is the category's own, else a product from THAT category.
+const topCategories = categories
+  .filter((c) => c.parentId === null)
+  .sort((a, b) => a.index - b.index || a.name.localeCompare(b.name))
+  .slice(0, 3);
+const categoryTiles = await Promise.all(
+  topCategories.map(async (c) => {
+    if (c.imageUrl) return { category: c, imageUrl: c.imageUrl };
+    try {
+      const [first] = await fetchProductsByCategory(c.id, { limit: 1 });
+      return { category: c, imageUrl: first?.imageUrl ?? "" };
+    } catch {
+      return { category: c, imageUrl: "" };
+    }
+  }),
+);
+const tileBg = ["bg-tile-2", "bg-tile-3", "bg-tile-4"];
+const heroImg = hero ? imgAttrs(hero.imageUrl, "(min-width: 768px) 55vw, 100vw") : {};
 ---
-<Layout title="Brand Name">
-  <AppIsland products={products} member={member} page="home" client:load />
-</Layout>
+<SiteLayout>
+  {/* Hero */}
+  <section class="mx-auto max-w-[1440px] px-5 pt-6 md:px-10 md:pt-10">
+    <div class="grid overflow-hidden rounded-lg bg-surface md:grid-cols-[1fr_1.15fr]">
+      <div class="flex flex-col justify-center p-6 md:p-12 lg:p-16">
+        <p class="eyebrow">{hero ? "New release · KIX sneakers" : "KIX sneakers"}</p>
+        <h1 class="mt-3 text-[2.5rem] font-extrabold uppercase leading-[1.05] tracking-tight md:text-display">
+          {hero ? hero.name : "Sneakers for men, women and kids"}
+        </h1>
+        <p class="mt-4 max-w-md text-lg text-muted-foreground">
+          {hero ? "Timeless style. Reimagined for today" : "Shop KIX shoes for every day"}
+        </p>
+        {hero && (
+          <p class="mt-5 text-h3 font-semibold">
+            {hero.fromPrice ? `From ${hero.price}` : hero.price !== hero.maxPrice ? `${hero.price} – ${hero.maxPrice}` : hero.price}
+          </p>
+        )}
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href={hero ? `/products/${hero.slug}` : "/shop"} class="btn-primary min-w-48 justify-between">
+            Shop now
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+          </a>
+          {hero && <a href="/shop" class="btn-secondary">Shop all sneakers</a>}
+        </div>
+      </div>
+      <a href={hero ? `/products/${hero.slug}` : "/shop"} class="relative block aspect-[4/3] md:aspect-auto md:min-h-[560px]" tabindex="-1" aria-hidden="true">
+        {"src" in heroImg ? (
+          <img {...heroImg} loading="eager" alt="" class="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <div class="absolute inset-0 bg-tile-3" />
+        )}
+      </a>
+    </div>
+  </section>
+
+  {failed && (
+    <section class="mx-auto max-w-[1440px] px-5 pt-10 md:px-10">
+      <div role="alert" class="rounded-md border border-border bg-card p-8 text-center">
+        <p class="font-semibold">We couldn't load the shoes right now</p>
+        <p class="mt-1 text-sm text-muted-foreground">Refresh the page, or <a href="/shop" class="underline">open the shop</a>.</p>
+      </div>
+    </section>
+  )}
+
+  {/* Shop by category */}
+  {categoryTiles.length > 0 && (
+    <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10 md:pt-24">
+      <h2 class="text-h3 font-bold md:text-h2">Shop by category</h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        {categoryTiles.map(({ category, imageUrl }, i) => {
+          const img = imgAttrs(imageUrl, "(min-width: 640px) 33vw, 100vw");
+          return (
+            <a href={`/category/${category.slug}`} class={`group relative block aspect-[4/3] overflow-hidden rounded-lg sm:aspect-[4/5] ${tileBg[i % tileBg.length]}`}>
+              {"src" in img && <img {...img} alt="" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
+              <span class="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-md bg-card px-4 py-3 text-foreground">
+                <span class="text-sm font-bold uppercase tracking-wide">{category.name}</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  {/* The lineup */}
+  {lineup.length > 0 && (
+    <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10 md:pt-24">
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="text-h3 font-bold md:text-h2">The KIX lineup</h2>
+        <a href="/shop" class="text-sm font-semibold underline underline-offset-4">Shop all</a>
+      </div>
+      <div class="mt-6">
+        <ProductGrid client:load products={lineup} />
+      </div>
+    </section>
+  )}
+
+  {!failed && products.length === 0 && (
+    <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10">
+      <div class="rounded-md border border-border bg-card p-8 text-center">
+        <p class="font-semibold">New styles are on the way</p>
+        <p class="mt-1 text-sm text-muted-foreground">Check back soon for the first KIX drop.</p>
+      </div>
+    </section>
+  )}
+
+  {/* Brand strip */}
+  <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10 md:pt-24">
+    <div class="grid gap-6 rounded-lg bg-foreground p-8 text-background md:grid-cols-2 md:items-center md:p-14">
+      <p class="wordmark text-[4.5rem] md:text-[7rem]">KIX</p>
+      <div>
+        <h2 class="text-h3 font-bold">Timeless style, reimagined for today</h2>
+        <p class="mt-3 text-background/75">Modern classics with heritage details and premium materials.</p>
+        <a href="/about" class="btn-secondary mt-6">Our story</a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

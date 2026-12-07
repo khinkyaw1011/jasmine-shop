@@ -1,19 +1,33 @@
 ---
-import { members } from '@wix/members';
-import Layout from '../layouts/Layout.astro';
-import AppIsland from '../components/AppIsland.jsx';
-
-let member = null;
-try {
-  const { member: m } = await members.getCurrentMember({ fieldsets: ['FULL'] });
-  if (m) {
-    member = {
-      loginEmail: m.loginEmail ?? null,
-      profile: { nickname: m.profile?.nickname ?? null },
-    };
-  }
-} catch {}
+// Placeholder brand copy: replace with the real KIX story.
+import SiteLayout from "../layouts/SiteLayout.astro";
 ---
-<Layout title="Our Story — Brand Name">
-  <AppIsland products={[]} member={member} page="about" client:load />
-</Layout>
+<SiteLayout title="Our story · KIX" description="KIX makes sneakers for men, women and kids: modern classics with heritage details and premium materials.">
+  <section class="mx-auto max-w-[1440px] px-5 pt-10 md:px-10 md:pt-16">
+    <p class="eyebrow">Our story · KIX sneakers</p>
+    <h1 class="mt-3 max-w-3xl text-[2.5rem] font-extrabold leading-[1.05] tracking-tight md:text-display">Timeless style. Reimagined for today</h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted-foreground">
+      KIX makes sneakers for men, women and kids. We start from the shapes people have loved for decades and rebuild them with heritage details and premium materials.
+    </p>
+  </section>
+
+  <section class="mx-auto mt-14 grid max-w-[1440px] gap-4 px-5 md:mt-20 md:grid-cols-3 md:px-10">
+    {[
+      { title: "Heritage details", body: "Stitching, panels and profiles that nod to the classics they come from.", bg: "bg-tile-2" },
+      { title: "Premium materials", body: "Leathers, suedes and knits chosen to look good on day one and day five hundred.", bg: "bg-tile-3" },
+      { title: "For the whole family", body: "Every style comes in sizes for men, women and kids.", bg: "bg-tile-4" },
+    ].map((v) => (
+      <div class={`rounded-lg p-8 ${v.bg}`}>
+        <h2 class="text-h3 font-bold">{v.title}</h2>
+        <p class="mt-3 text-foreground/80">{v.body}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="mx-auto mt-14 max-w-[1440px] px-5 md:mt-20 md:px-10">
+    <div class="flex flex-col items-start gap-5 rounded-lg bg-foreground p-8 text-background md:flex-row md:items-center md:justify-between md:p-12">
+      <h2 class="text-h3 font-bold md:text-h2">Find your next pair</h2>
+      <a href="/shop" class="btn-secondary">Shop all sneakers</a>
+    </div>
+  </section>
+</SiteLayout>

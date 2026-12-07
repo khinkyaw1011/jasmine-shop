@@ -1,0 +1,19 @@
+---
+// The design's outlined breadcrumb bar: Home / each crumb / the current page (plain text).
+interface Props {
+  crumbs: { name: string; href: string }[];
+  current: string;
+}
+const { crumbs, current } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border bg-card px-3.5 py-2 text-sm">
+  <a href="/" class="text-foreground no-underline hover:underline">Home</a>
+  {crumbs.map((c) => (
+    <>
+      <span class="text-muted-foreground" aria-hidden="true">/</span>
+      <a href={c.href} class="text-foreground no-underline hover:underline">{c.name}</a>
+    </>
+  ))}
+  <span class="text-muted-foreground" aria-hidden="true">/</span>
+  <span class="text-muted-foreground" aria-current="page">{current}</span>
+</nav>

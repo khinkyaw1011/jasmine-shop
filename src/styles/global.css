@@ -1,39 +1,70 @@
-@import url('https://fonts.googleapis.com/css2?family=Wix+Madefor+Text:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap');
 @import 'tailwindcss';
 
-/* ─── THE design system ─────────────────────────────────────────────────────────────────
-   Theme the entire store by editing THIS @theme block (same token family as the official
-   Wix headless templates). Every shipped component styles itself from these via Tailwind
-   utilities (bg-primary, text-muted-foreground, text-destructive, rounded-lg, …) — change a token, everything
-   follows. A dark theme is just flipped values (dark background/foreground, adjusted
-   secondary/border). Don't restyle shipped component markup; restyle the tokens.
+/* ─── KIX design system ──────────────────────────────────────────────────────────────────
+   Values come from the KIX design-system board (brand colors, type scale, buttons, inputs,
+   cards). Every shipped storefront component styles itself from these tokens; our own
+   components use the same tokens through Tailwind utilities (bg-primary, text-brand, …).
 
-   Choosing values: argue polarity from the business — light is not "cheap" (wellness/food
-   usually read better light); never dark-by-default for "premium". Palette: one dominant +
-   accents from ADJACENT hues (~30° arc), 2-4 colors total. Every background/foreground pair
-   you set must hit WCAG 4.5:1 (3:1 for text ≥24px); body copy never below 16px/1.5. Derive
-   from THIS brand — a look repeated across projects is a failure, not a shortcut. The user's
-   explicit direction beats all of this except the contrast floor. */
+   Contrast (on --color-background #F7F1E9): foreground 16.8:1, muted 5.3:1, destructive 5.6:1.
+   The board's #6B7280 secondary text is 4.3:1 on the cream, so muted text is a touch darker.
+   The board's red #E10600 is 4.4:1 as small text on the cream, so it is used for fills (white
+   on it: 5.0:1) and --color-brand-text (#C40500, 5.6:1 on cream, 5.1:1 on the pink tint) is
+   the red for text: sale prices and tinted badges. */
 @theme {
-  --color-background: hsl(0 0% 100%);
-  --color-foreground: hsl(230 24% 14%);
-  --color-primary: hsl(230 24% 14%);
-  --color-primary-foreground: hsl(0 0% 100%);
-  --color-secondary: hsl(228 24% 96%);
-  --color-secondary-foreground: hsl(230 24% 14%);
-  --color-muted-foreground: hsl(228 8% 46%);
-  --color-border: hsl(220 14% 90%);
-  --color-destructive: hsl(0 72% 51%);
+  /* Core palette */
+  --color-background: #f7f1e9; /* Background */
+  --color-foreground: #111111; /* Black */
+  --color-primary: #111111; /* buttons are black on the board; brand red is --color-brand */
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #ede3db; /* Surface */
+  --color-secondary-foreground: #111111;
+  --color-muted-foreground: #5f646f; /* Text Secondary, darkened for contrast */
+  --color-border: #e5e7eb; /* Border */
+  --color-destructive: #c40500;
 
-  --radius-lg: 12px;
-  --radius-md: 8px;
-  --radius-sm: 6px;
-  /* Buttons, chips, labels, steppers and the progress bar. Follows --radius-md unless the brand
-     wants otherwise: 9999px is the pill, 0 is square. Genuine circles (swatches, avatars, dots)
-     stay rounded-full and do not read this. */
-  --radius-control: var(--radius-md);
+  /* Brand + semantic */
+  --color-brand: #e10600; /* Primary red, for fills: solid badges, accents */
+  --color-brand-text: #c40500; /* red for text: sale price, tinted badges */
+  --color-surface: #ede3db;
+  --color-card: #ffffff;
+  --color-success: #2f6b3a;
+  --color-warning: #f6a21a;
+  --color-info: #2563eb;
+  --color-sale: #ff6b6b;
+  --color-sale-tint: #ffe1e1;
+  --color-hover: #6b6b6b; /* button hover */
+  --color-pressed: #333333; /* button pressed */
 
-  --font-sans: 'Wix Madefor Text', system-ui, sans-serif;
+  /* Product tile pastels, used in rotation */
+  --color-tile-1: #ede3db;
+  --color-tile-2: #cdebe6;
+  --color-tile-3: #f7d9ae;
+  --color-tile-4: #f8c9cc;
+
+  /* Shape: small radii on the board */
+  --radius-lg: 8px;
+  --radius-md: 6px;
+  --radius-sm: 4px;
+  --radius-control: var(--radius-sm);
+
+  /* Type: Inter Tight. Scale from the board: Display 56/64, H1 40/48, H2 32/40, H3 24/32,
+     Body 16/24, Small 14/20, Caption 12/16. */
+  --font-sans: 'Inter Tight', system-ui, sans-serif;
+  --text-display: 3.5rem;
+  --text-display--line-height: 4rem;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 3rem;
+  --text-h2: 2rem;
+  --text-h2--line-height: 2.5rem;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 2rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
 }
 
 @layer base {
@@ -41,16 +72,97 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  /* Primary button: solid black, hover gray, pressed dark, disabled light gray (board states). */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: background-color 150ms;
+  }
+  .btn-primary:hover { background: var(--color-hover); }
+  .btn-primary:active { background: var(--color-pressed); }
+
+  /* Secondary button: white, outlined, black text. */
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-card);
+    color: var(--color-foreground);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: border-color 150ms;
+  }
+  .btn-secondary:hover { border-color: var(--color-foreground); }
+
+  /* 40px outlined icon button; .is-active fills it black. */
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-card);
+    color: var(--color-foreground);
+  }
+  .icon-btn.is-active { background: var(--color-foreground); color: var(--color-background); border-color: var(--color-foreground); }
+
+  /* Badges: NEW RELEASE style (solid red) and the default sale/label style (tint + red text). */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.4375rem;
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    background: var(--color-sale-tint);
+    color: var(--color-brand-text);
+  }
+  .badge-solid { background: var(--color-brand); color: #fff; }
+
+  .wordmark {
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
   }
 }
 
 @layer utilities {
   .eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-muted-foreground);
   }

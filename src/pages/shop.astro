@@ -1,0 +1,26 @@
+---
+// Products and categories are fetched server-side (product names in view-source) and handed to
+// the island as DTO props; sort, filters and paging then run live on the client.
+import SiteLayout from "../layouts/SiteLayout.astro";
+import ShopView from "../components/storefront/ShopView";
+import { fetchProducts, fetchCategories } from "../wix/storefront/catalog";
+import type { Category, ProductSummary } from "../wix/storefront/types";
+
+let products: ProductSummary[] = [];
+let categories: Category[] = [];
+try {
+  [products, categories] = await Promise.all([fetchProducts({ limit: 24 }), fetchCategories()]);
+} catch {
+  // Guarded: an unhandled SSR throw truncates the response mid-stream; the island
+  // renders its empty state instead.
+}
+---
+<SiteLayout>
+  <div class="mx-auto max-w-[1440px] px-5 pt-8 md:px-10 md:pt-12">
+    <h1 class="text-h2 font-bold md:text-h1">All sneakers</h1>
+    <p class="mt-2 text-muted-foreground">Shop KIX shoes for men, women and kids</p>
+    <div class="mt-8">
+      <ShopView client:load initialProducts={products} initialCategories={categories} />
+    </div>
+  </div>
+</SiteLayout>
