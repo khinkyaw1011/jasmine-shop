@@ -39,8 +39,8 @@ Shoppers can sign in and create an account on Jasmine's own pages, styled like t
 ## Steps
 
 1. [x] **Deploy members:** run deploy, `npm install`, `npm run check`. Check that no existing file changed (`git status` shows only new files + package files). Commit.
-2. [ ] **Install Members Area:** run `seed-members.mjs`; read the result (installed or already there).
-3. [ ] **Forms:** `src/components/members/SignInForm.tsx`, `CreateAccountForm.tsx`, `PasswordField.tsx` (eye toggle), `AuthAlert.tsx`, on `useMember`; every hook before any return. Check: `npm run check`. Commit.
+2. [x] **Install Members Area:** run `seed-members.mjs`; read the result (installed or already there).
+3. [x] **Forms:** `src/components/members/SignInForm.tsx`, `CreateAccountForm.tsx`, `PasswordField.tsx` (eye toggle), `AuthAlert.tsx`, on `useMember`; every hook before any return. Check: `npm run check`. Commit.
 4. [ ] **Pages:** `src/layouts/AuthLayout.astro` (split layout), `src/pages/login.astro`, `src/pages/signup.astro` (replace the shipped `login.astro` mount with ours). Check: `npm run check`, `npm run build`. Commit.
 5. [ ] **Menu bar:** `src/components/members/AccountButton.tsx` (icon, panel, member menu) in `SiteLayout.astro` header and the mobile menu ("Sign in" / "Account"). Commit.
 6. [ ] **Verify:** preview build; screenshots of `/login`, `/signup`, the open menu-bar panel at 1440px and 390px, compared with the design; a wrong password shows "That email and password don't match."; a new test account reaches verification or the account page; sign out returns to a visitor header.

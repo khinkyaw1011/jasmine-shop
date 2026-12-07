@@ -150,6 +150,27 @@
   }
   .badge-solid { background: var(--color-brand); color: #fff; }
 
+  /* Form fields (board inputs): label above, white field, 1px border, black focus ring. */
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .field-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-card);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+  }
+  .field-input::placeholder { color: var(--color-muted-foreground); }
+  .field-input:focus { outline: 2px solid var(--color-foreground); outline-offset: -1px; border-color: var(--color-foreground); }
+  .field-input[aria-invalid="true"] { border-color: var(--color-destructive); }
+
   .wordmark {
     font-style: italic;
     font-weight: 900;
