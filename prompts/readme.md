@@ -4,3 +4,4 @@
 |---|---|---|
 | 01 | [KIX storefront from the design system](01-kix-storefront.md) | approved |
 | 02 | [Rebrand the storefront from KIX to Jasmine](02-jasmine-rebrand.md) | approved |
+| 03 | [Sign in and create account](03-sign-in.md) | approved |
