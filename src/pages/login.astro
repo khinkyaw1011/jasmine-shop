@@ -1,11 +1,14 @@
 ---
-import SiteLayout from "../layouts/SiteLayout.astro";
-import LoginForm from "../components/members/LoginForm";
----
+// Sign in (plan 03). The form signs in through the kit's member hook and @wix/astro's built-in
+// /api/auth routes; this page is the chrome around it.
+import AuthLayout from "../layouts/AuthLayout.astro";
+import SignInForm from "../components/members/SignInForm";
 
-<SiteLayout>
-  <section class="mx-auto max-w-md">
-    <h1 class="mb-6 text-2xl font-semibold">Welcome</h1>
-    <LoginForm client:only="react" />
-  </section>
-</SiteLayout>
+// Carry ?returnTo across to the create-account link.
+const returnTo = Astro.url.searchParams.get("returnTo");
+const signupHref = returnTo?.startsWith("/") && !returnTo.startsWith("//") ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : "/signup";
+---
+<AuthLayout title="Sign in · Jasmine" heading="Sign in">
+  <SignInForm client:only="react" />
+  <Fragment slot="switch">New to Jasmine? <a href={signupHref} class="font-semibold underline underline-offset-2">Create account</a></Fragment>
+</AuthLayout>

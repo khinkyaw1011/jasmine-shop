@@ -1,0 +1,38 @@
+---
+// Split layout for /login and /signup (plan 03, the SIGN IN design): a sneaker photo with the brand
+// headline on the left, the form card on the right. Below md the photo is dropped and the card leads.
+import SiteLayout from "./SiteLayout.astro";
+import { imgAttrs } from "../wix/media";
+
+interface Props {
+  title: string;
+  heading: string;
+}
+const { title, heading } = Astro.props;
+
+// The Jasmine Glide Premium product photo (Unsplash, hosted in the site's Wix Media): a logo-free
+// studio shot on light grey, standing in for the design's branded sneaker.
+const photo = imgAttrs("https://static.wixstatic.com/media/9ea05c_e4f61acb3b8d46f19d69a23cfe0edc66~mv2.jpg", "55vw", 0.85);
+---
+<SiteLayout title={title}>
+  <div class="grid md:min-h-[calc(100dvh-4rem)] md:grid-cols-[1.15fr_1fr]">
+    <section class="relative hidden overflow-hidden bg-[#e4e4e2] md:block" aria-label="Jasmine">
+      {"src" in photo && <img {...photo} loading="eager" alt="" class="absolute inset-0 h-full w-full object-cover" />}
+      <div class="absolute inset-x-0 top-0 h-2/3 bg-gradient-to-b from-[#e4e4e2]/90 via-[#e4e4e2]/50 to-transparent"></div>
+      <div class="relative px-10 pt-14 lg:px-14 lg:pt-16">
+        <p class="text-[2.75rem] font-extrabold uppercase leading-[0.95] tracking-tight lg:text-[3.5rem]">
+          Sneakers<br />move culture<br />forward
+        </p>
+        <p class="mt-4 text-sm text-foreground/80">Same passion.<br />A more personal experience.</p>
+      </div>
+    </section>
+
+    <section class="flex flex-col items-center justify-center px-5 py-10 md:px-10 md:py-16">
+      <div class="w-full max-w-[420px] rounded-lg border border-border bg-card p-6 shadow-[0_1px_2px_rgba(17,17,17,0.04)] sm:p-7">
+        <h1 class="mb-6 text-h2 font-extrabold uppercase tracking-tight">{heading}</h1>
+        <slot />
+      </div>
+      <p class="mt-5 text-[0.8125rem]"><slot name="switch" /></p>
+    </section>
+  </div>
+</SiteLayout>

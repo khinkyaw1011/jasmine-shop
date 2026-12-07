@@ -1,0 +1,12 @@
+---
+// Create account (plan 03; mirrors the sign-in design). Same layout and hook as /login.
+import AuthLayout from "../layouts/AuthLayout.astro";
+import CreateAccountForm from "../components/members/CreateAccountForm";
+
+const returnTo = Astro.url.searchParams.get("returnTo");
+const loginHref = returnTo?.startsWith("/") && !returnTo.startsWith("//") ? `/login?returnTo=${encodeURIComponent(returnTo)}` : "/login";
+---
+<AuthLayout title="Create account · Jasmine" heading="Create account">
+  <CreateAccountForm client:only="react" />
+  <Fragment slot="switch">Already have an account? <a href={loginHref} class="font-semibold underline underline-offset-2">Sign in</a></Fragment>
+</AuthLayout>
