@@ -1,6 +1,6 @@
 // Plan 04 step 3: the two parts of the catalog README the kit seed can't express. Run from the
 // project root AFTER seed-storefront.mjs:
-//   node scripts/seed/catalog-extras.mjs <wix-headless-templates dir> [catalogDir]
+//   node scripts/seed/catalog-extras.mjs <wix-headless-templates dir> [catalogDir] [--reorder]
 // (the templates dir is what `node <wix-headless-kit>/install/templates.mjs` prints)
 //
 // 1. Info sections with product-unique names (README step 2: Wix shares sections by name, and the
@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [templatesDir, catalogArg] = process.argv.slice(2);
+const [templatesDir, catalogArg] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 if (!templatesDir) throw new Error("usage: node scripts/seed/catalog-extras.mjs <wix-headless-templates dir> [catalogDir]");
 const seedDir = join(resolve(templatesDir), "storefront", "seed");
 const { makeCtx } = await import(pathToFileURL(join(seedDir, "seed-storefront.mjs")).href);
@@ -83,31 +83,54 @@ for (let i = 0; i < toCreate.length; i += 50) {
     }
   }
 }
-writeFileSync(resultFile, JSON.stringify({ sections: sectionIds }, null, 2) + "\n");
+save();
 
 // Current ids and revisions (the seed's image attach moved the revisions on).
 // docs: https://dev.wix.com/docs/api-reference/business-solutions/stores/skills/manage-store-categories-catalog-v3 (Query Products body)
-const all = [];
-let cursor;
-do {
-  const r = await req("/stores/v3/products/query", { body: { query: { cursorPaging: { limit: 100, ...(cursor ? { cursor } : {}) } } } });
-  all.push(...(r.products ?? []));
-  cursor = r.pagingMetadata?.cursors?.next;
-} while (cursor);
-const byName = new Map(all.map((p) => [p.name, p]));
+async function productsByName() {
+  const all = [];
+  let cursor;
+  do {
+    const r = await req("/stores/v3/products/query", { body: { query: { cursorPaging: { limit: 100, ...(cursor ? { cursor } : {}) } } } });
+    all.push(...(r.products ?? []));
+    cursor = r.pagingMetadata?.cursors?.next;
+  } while (cursor);
+  return new Map(all.map((p) => [p.name, p]));
+}
+let byName = await productsByName();
+const idsFor = (w) => w.sections.map((s) => sectionIds[s.uniqueName]).filter(Boolean);
 
-// One call per product: each product gets its own three sections.
+// --reorder: take each product's sections off so they can go back on in order (a product that got
+// them in the wrong order). docs: https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/products-v3/bulk-remove-info-sections-from-products
+if (process.argv.includes("--reorder")) {
+  out.removed = 0;
+  for (const w of wanted) {
+    const p = byName.get(w.name);
+    if (!p) continue;
+    await req("/stores/v3/bulk/products/remove-info-sections", {
+      body: { infoSectionIds: idsFor(w), products: [{ productId: p.id, revision: p.revision }], returnEntity: false },
+    });
+    out.removed++;
+    productsDone.delete(w.name);
+  }
+  save();
+  byName = await productsByName();
+}
+
+// One call per product: each product gets its own three sections. The call puts each id it adds
+// FIRST (seen live: Features, Materials, Care read back as Care, Materials, Features), so the ids
+// go in reversed to read in the catalog's order.
 // docs: https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/products-v3/bulk-add-info-sections-to-products
 for (const w of wanted) {
   if (productsDone.has(w.name)) { out.productsSkipped++; continue; }
   const p = byName.get(w.name);
-  const ids = w.sections.map((s) => sectionIds[s.uniqueName]).filter(Boolean);
+  const ids = idsFor(w);
   if (!p || ids.length !== w.sections.length) {
     out.productFailures.push({ name: w.name, error: !p ? "product not found" : "missing section ids" });
     continue;
   }
   const r = await req("/stores/v3/bulk/products/add-info-sections", {
-    body: { infoSectionIds: ids, products: [{ productId: p.id, revision: p.revision }], returnEntity: false },
+    body: { infoSectionIds: [...ids].reverse(), products: [{ productId: p.id, revision: p.revision }], returnEntity: false },
   });
   if (r.bulkActionMetadata?.totalFailures) {
     out.productFailures.push({ name: w.name, error: JSON.stringify(r.results?.[0]?.itemMetadata?.error ?? r.results?.[0]).slice(0, 200) });
