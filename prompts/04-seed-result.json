@@ -1,0 +1,235 @@
+{
+  "products": [
+    {
+      "id": "dfee704d-6f46-4978-a72c-c66a9dcbd461",
+      "slug": "jasmine-circuit-trainer",
+      "revision": "1",
+      "name": "Jasmine Circuit Trainer"
+    },
+    {
+      "id": "86b422f2-1fdf-4876-85e2-8e7d6e1d8e49",
+      "slug": "jasmine-court-1-retro",
+      "revision": "1",
+      "name": "Jasmine Court 1 Retro"
+    },
+    {
+      "id": "1d9ee3d3-21b4-40e3-ad38-1d90f64abcd7",
+      "slug": "jasmine-drill-tr",
+      "revision": "1",
+      "name": "Jasmine Drill TR"
+    },
+    {
+      "id": "1c350001-483c-48a0-93e8-874d6ecf8b2e",
+      "slug": "jasmine-meridian-premium",
+      "revision": "1",
+      "name": "Jasmine Meridian Premium"
+    },
+    {
+      "id": "b1b05954-2940-4038-9e78-a54ec418bca7",
+      "slug": "jasmine-mini-court",
+      "revision": "1",
+      "name": "Jasmine Mini Court"
+    },
+    {
+      "id": "577b15a8-7f8e-4398-aa5b-66ed16c9ef6a",
+      "slug": "jasmine-nightshift-high",
+      "revision": "1",
+      "name": "Jasmine Nightshift High"
+    },
+    {
+      "id": "b781201a-7e56-4afb-9140-6cce5f183198",
+      "slug": "jasmine-orbit-high",
+      "revision": "1",
+      "name": "Jasmine Orbit High"
+    },
+    {
+      "id": "99562cbd-29c4-4d93-a601-170c01d2dc50",
+      "slug": "jasmine-pacer-2",
+      "revision": "1",
+      "name": "Jasmine Pacer 2"
+    },
+    {
+      "id": "a05bcde2-3c16-4aac-b494-9b9c56926e49",
+      "slug": "jasmine-sandlot-suede",
+      "revision": "1",
+      "name": "Jasmine Sandlot Suede"
+    },
+    {
+      "id": "226620e3-93ef-4b61-8c73-5b94dbae6261",
+      "slug": "jasmine-strap-high-lx",
+      "revision": "1",
+      "name": "Jasmine Strap High LX"
+    },
+    {
+      "id": "e914f933-52be-418f-b775-07d9e72ad53c",
+      "slug": "jasmine-summit-high",
+      "revision": "1",
+      "name": "Jasmine Summit High"
+    },
+    {
+      "id": "6ec90299-897f-40b9-9561-ef140f942545",
+      "slug": "jasmine-tempo-run",
+      "revision": "1",
+      "name": "Jasmine Tempo Run"
+    }
+  ],
+  "categories": [
+    {
+      "id": "1078aa88-8dc4-4fc0-8765-57304a8e4ff6",
+      "name": "Kids"
+    },
+    {
+      "id": "31ac76c6-9a97-47ea-ac6f-ff23b9dd181a",
+      "name": "Men"
+    },
+    {
+      "id": "d89336f7-7393-40ad-a95e-1d30a42fe23b",
+      "name": "New Arrivals"
+    },
+    {
+      "id": "775fdf88-7c77-45f1-9bfe-47f458a1edd3",
+      "name": "Popular"
+    },
+    {
+      "id": "6a5e7377-6a88-4bda-b824-cc02061f04fe",
+      "name": "Sports"
+    },
+    {
+      "id": "1b5e41cc-f1a1-481b-9183-18c9aaa8b5fb",
+      "name": "Women"
+    },
+    {
+      "id": "d255af5c-b057-4f89-8fa0-ebb68a713130",
+      "name": "Basketball"
+    },
+    {
+      "id": "89574d1a-162e-4d72-b132-53ccf57e34f5",
+      "name": "Lifestyle"
+    },
+    {
+      "id": "c3c0a86c-f469-4c47-9c86-beab0db90a17",
+      "name": "Running"
+    },
+    {
+      "id": "b7ac6b8f-f1ae-4398-8921-a120e89974fb",
+      "name": "Skate"
+    },
+    {
+      "id": "064c30fd-5a8c-4ce5-89c4-5dcb5da735ae",
+      "name": "Training"
+    }
+  ],
+  "imagesAttached": 12,
+  "imageFailures": [],
+  "choiceImagesLinked": 24,
+  "choiceImageFailures": [],
+  "failures": [],
+  "preexisting": [
+    {
+      "id": "99200330-e0e2-4b8b-b108-e5f7345b2115",
+      "name": "Jasmine Court One Junior",
+      "slug": "jasmine-court-one-junior"
+    },
+    {
+      "id": "5e3803f1-0076-4efc-88e5-757468562487",
+      "name": "Jasmine Mini Stride",
+      "slug": "jasmine-mini-stride"
+    },
+    {
+      "id": "4a9fb851-be49-4530-ac04-3fb1e1a35a58",
+      "name": "Jasmine Trail Mid",
+      "slug": "jasmine-trail-mid"
+    },
+    {
+      "id": "bbce5630-86f5-453c-823b-e498130d5658",
+      "name": "Jasmine Runner Lite",
+      "slug": "jasmine-runner-lite"
+    },
+    {
+      "id": "0ba952ee-8ea5-4d53-8bab-4e2155662aa4",
+      "name": "Jasmine Glide Premium",
+      "slug": "jasmine-glide-premium"
+    },
+    {
+      "id": "74b758dc-3d02-4f91-b0c5-d4776b782012",
+      "name": "Jasmine Span II Premium",
+      "slug": "jasmine-span-ii-premium"
+    },
+    {
+      "id": "f59e0f88-3ab2-41d4-9bb6-1f07611ada1e",
+      "name": "Jasmine Skate Zoom Drift",
+      "slug": "jasmine-skate-zoom-drift"
+    },
+    {
+      "id": "5cdd6d26-3fac-47da-b685-f502bc5b24f2",
+      "name": "Jasmine Court One High",
+      "slug": "jasmine-court-one-high"
+    },
+    {
+      "id": "3f54ea2e-0306-433a-ae87-8123efc4eec2",
+      "name": "Jasmine Stride 1 Retro",
+      "slug": "jasmine-stride-1-retro"
+    },
+    {
+      "id": "b9ec22b7-dcc4-443d-b1d9-216b6739b479",
+      "name": "Ceramic Flower Vase",
+      "slug": "ceramic-flower-vase"
+    },
+    {
+      "id": "aaf7fafa-147e-43ba-8086-699182bc8559",
+      "name": "Minimalist Tote Bag",
+      "slug": "minimalist-tote-bag"
+    },
+    {
+      "id": "ea3cf3db-d12d-479b-9d34-fadb74ecdfbe",
+      "name": "Hydrating Eye Serum - Pre Order",
+      "slug": "hydrating-eye-serum-pre-order"
+    },
+    {
+      "id": "fc2b7ef3-77cb-4fa6-a8f4-ac0236ae002c",
+      "name": "Knitted Golf Sweater",
+      "slug": "knitted-golf-sweater"
+    },
+    {
+      "id": "111371d7-e7b5-45d1-886e-2673501a9678",
+      "name": "Round Eyeglasses",
+      "slug": "round-eyeglasses"
+    },
+    {
+      "id": "bccb92af-61cf-4b16-ba04-1ee7ee01d1a0",
+      "name": "Solid Wood Chair",
+      "slug": "solid-wood-chair"
+    },
+    {
+      "id": "7762eff5-2eb6-4570-be6f-ab6452d10325",
+      "name": "Foaming Facial Cleanser",
+      "slug": "foaming-facial-cleanser"
+    },
+    {
+      "id": "b1c9416f-fc38-44d3-a13d-b91ae973f892",
+      "name": "Baseball Cap",
+      "slug": "baseball-cap"
+    },
+    {
+      "id": "ba7277bd-9cbd-4a3d-b988-bb59c13ae6cd",
+      "name": "Stainless Steel Water Bottle",
+      "slug": "stainless-steel-water-bottle"
+    },
+    {
+      "id": "1401c4d6-9e05-4ea4-9016-4645b0c229b4",
+      "name": "Essential Oil Diffuser",
+      "slug": "essential-oil-diffuser"
+    },
+    {
+      "id": "b8d82956-074f-4c50-bc94-e618131c02c7",
+      "name": "Textured Loop Earrings",
+      "slug": "textured-loop-earrings"
+    },
+    {
+      "id": "663b65cc-27a6-478f-a53d-6ac4cbcb6866",
+      "name": "Crew T-Shirt",
+      "slug": "crew-t-shirt"
+    }
+  ],
+  "dashboardProductsUrl": "https://manage.wix.com/dashboard/90189890-2ddb-4d46-8b3b-8a84d220e300/wix-stores/products"
+}
