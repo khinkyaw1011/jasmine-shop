@@ -4,8 +4,8 @@
   "version": "0.0.1",
   "scripts": {
     "astro": "astro",
-    "dev": "wix dev",
-    "dev:local": "astro dev --config astro.local.config.mjs --foreground",
+    "dev": "astro dev --config astro.local.config.mjs --foreground",
+    "dev:wix": "wix dev",
     "build": "wix build",
     "check": "astro sync && tsc --noEmit",
     "wix": "wix",

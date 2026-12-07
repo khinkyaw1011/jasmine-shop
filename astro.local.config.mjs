@@ -1,5 +1,5 @@
 // @ts-check
-// Local dev only (`npm run dev:local`): the same site without the Wix hosting adapter.
+// Local dev only (`npm run dev`; `npm run dev:wix` is the Wix CLI's own dev, which needs workerd): the same site without the Wix hosting adapter.
 // The adapter runs pages in Cloudflare's workerd.exe, which Windows Smart App Control blocks
 // ("spawn UNKNOWN"). Builds, previews and releases keep using astro.config.mjs.
 import { defineConfig } from "astro/config";
