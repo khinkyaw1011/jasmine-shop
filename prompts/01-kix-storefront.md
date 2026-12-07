@@ -1,4 +1,4 @@
-# 01 · Jasmine storefront from the design system
+# 01 · KIX storefront from the design system
 
 Status: approved
 
