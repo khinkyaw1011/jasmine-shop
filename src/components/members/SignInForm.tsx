@@ -38,7 +38,7 @@ export default function SignInForm({ fallbackReturnTo = "/account", idPrefix = "
       if (result.state === "SUCCESS") return; // the store is navigating through Wix and back
       if (result.state === "EMAIL_VERIFICATION_REQUIRED") return setView("verify");
       if (result.state === "OWNER_APPROVAL_REQUIRED") return setView("pending");
-      setMessage(authMessage(result.errorCode, result.error ?? error));
+      setMessage(authMessage(result.errorCode, result.error ?? error, "signin"));
     } finally {
       setBusy(false);
     }
@@ -51,7 +51,7 @@ export default function SignInForm({ fallbackReturnTo = "/account", idPrefix = "
       setView("pending");
       return null;
     }
-    return authMessage(result.errorCode, result.error ?? "That code didn't work. Check it and try again.");
+    return authMessage(result.errorCode, result.error ?? "That code didn't work. Check it and try again.", "signin");
   }
 
   if (view === "pending") return <PendingNotice />;

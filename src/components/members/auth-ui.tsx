@@ -10,20 +10,23 @@ export function safeReturnTo(fallback: string): string {
   return fallback;
 }
 
-/** A shopper-facing sentence for a failed login/register (LoginResult.errorCode), else Wix's own message. */
-export function authMessage(errorCode: string | undefined, fallback: string | null | undefined): string {
+/**
+ * A shopper-facing sentence for a failed sign-in/sign-up (LoginResult.errorCode), else the kit's own
+ * message. The built-in login route answers `invalidCredentials`, and the kit names any unrecognised
+ * login error `invalidEmail`, so on sign-in every credential failure gets the design's one sentence
+ * (which also doesn't reveal whether an email has an account).
+ */
+export function authMessage(errorCode: string | undefined, fallback: string | null | undefined, form: "signin" | "signup"): string {
   switch (errorCode) {
+    case "invalidCredentials":
     case "invalidPassword":
       return "That email and password don't match.";
     case "invalidEmail":
-      return "We can't find an account with that email.";
+      return form === "signin" ? "That email and password don't match." : "Enter a valid email address.";
     case "emailAlreadyExists":
-      return "An account with this email already exists. Sign in instead.";
+      return "An account with this email already exists.";
     case "resetPassword":
-      return "Reset your password to continue.";
-    case "missingCaptchaToken":
-    case "invalidCaptchaToken":
-      return "We couldn't confirm you're not a robot. Refresh the page and try again.";
+      return "Reset your password to continue. Use “Forgot password?” below.";
     default:
       return fallback || "Something went wrong. Please try again.";
   }

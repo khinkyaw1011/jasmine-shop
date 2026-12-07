@@ -28,7 +28,7 @@ export default function CreateAccountForm() {
       if (result.state === "EMAIL_VERIFICATION_REQUIRED") return setView("verify");
       if (result.state === "OWNER_APPROVAL_REQUIRED") return setView("pending");
       setErrorCode(result.errorCode);
-      setMessage(authMessage(result.errorCode, result.error ?? error));
+      setMessage(authMessage(result.errorCode, result.error ?? error, "signup"));
     } finally {
       setBusy(false);
     }
@@ -41,7 +41,7 @@ export default function CreateAccountForm() {
       setView("pending");
       return null;
     }
-    return authMessage(result.errorCode, result.error ?? "That code didn't work. Check it and try again.");
+    return authMessage(result.errorCode, result.error ?? "That code didn't work. Check it and try again.", "signup");
   }
 
   if (view === "pending") return <PendingNotice />;
