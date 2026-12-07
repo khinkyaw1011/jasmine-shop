@@ -3,6 +3,7 @@
 // passes the SSR-resolved member as initialMember; a SPA mounts it inside <RequireAuth>.
 import { useMember } from "../../hooks/members/useMember";
 import type { CurrentMember } from "../../wix/members/types";
+import { Avatar } from "./auth-ui";
 
 export interface AccountViewProps {
   initialMember?: CurrentMember | null;
@@ -26,13 +27,8 @@ export default function AccountView({ initialMember }: AccountViewProps) {
   return (
     <div className="mx-auto max-w-md rounded-lg border border-border p-8">
       <div className="flex items-center gap-4">
-        {member?.photoUrl ? (
-          <img src={member.photoUrl} alt="" className="h-16 w-16 rounded-full object-cover" />
-        ) : (
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-xl font-semibold">
-            {(member?.displayName ?? "M").slice(0, 1).toUpperCase()}
-          </span>
-        )}
+        {/* Jasmine: shared avatar, falls back to the initial when the photo fails to load (plan 03). */}
+        <Avatar photoUrl={member?.photoUrl} name={member?.displayName} className="h-16 w-16 text-xl" />
         <div>
           <p className="text-lg font-semibold text-foreground">{member?.displayName ?? "Member"}</p>
           {member?.loginEmail && <p className="text-sm text-muted-foreground">{member.loginEmail}</p>}

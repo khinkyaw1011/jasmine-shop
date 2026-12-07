@@ -147,6 +147,24 @@ export function VerifyStep({ email, onVerify }: { email: string; onVerify: (code
   );
 }
 
+/**
+ * A member's round avatar: their photo, or their initial when there is none OR the photo fails to
+ * load. Photos imported from Google sign-in can be dead links (seen live: lh3.googleusercontent.com
+ * answering 400), so a broken image must never show.
+ */
+export function Avatar({ photoUrl, name, className }: { photoUrl?: string; name?: string; className: string }) {
+  const [failed, setFailed] = useState(false);
+  const initial = (name || "M").trim().charAt(0).toUpperCase();
+  if (photoUrl && !failed) {
+    return <img src={photoUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className={`${className} rounded-full object-cover`} />;
+  }
+  return (
+    <span aria-hidden="true" className={`${className} flex items-center justify-center rounded-full bg-foreground font-bold text-background`}>
+      {initial}
+    </span>
+  );
+}
+
 export function PendingNotice() {
   return (
     <div role="status" className="rounded-sm border border-border bg-secondary p-4 text-sm">

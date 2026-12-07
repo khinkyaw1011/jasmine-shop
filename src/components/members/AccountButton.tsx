@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMember } from "../../hooks/members/useMember";
 import SignInForm from "./SignInForm";
+import { Avatar } from "./auth-ui";
 
 function PersonIcon() {
   return (
@@ -97,11 +98,7 @@ export default function AccountButton() {
         aria-haspopup="menu"
         className="flex h-10 w-10 items-center justify-center"
       >
-        {member?.photoUrl ? (
-          <img src={member.photoUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
-        ) : (
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background">{initial}</span>
-        )}
+        <Avatar photoUrl={member?.photoUrl} name={initial} className="h-8 w-8 text-sm" />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 rounded-lg border border-border bg-card py-2 shadow-lg">
