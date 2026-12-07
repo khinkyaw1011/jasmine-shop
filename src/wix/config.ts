@@ -13,4 +13,4 @@ export const WIX_CLIENT_ID: string | null = null;
 // Kept for projects deployed before the Members vertical moved onto the shared seam; the shipped
 // members code no longer reads it (ambient Astro uses the built-in /api/auth routes, manual mode
 // uses the shared client above). deploy.mjs still fills it so older code keeps compiling.
-export const WIX_MEMBERS_CLIENT_ID: string | null = null;
+export const WIX_MEMBERS_CLIENT_ID: string | null = "3d47887e-0326-458a-bd7c-37c4fa54b464";

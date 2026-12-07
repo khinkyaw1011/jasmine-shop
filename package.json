@@ -29,7 +29,8 @@
     "@wix/stores": "^1.0.888",
     "astro": "^7.3.2",
     "tailwindcss": "^4.1.7",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "@wix/members": "^1.0.511"
   },
   "devDependencies": {
     "@astrojs/react": "^6.0.6",

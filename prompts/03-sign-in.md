@@ -38,7 +38,7 @@ Shoppers can sign in and create an account on Jasmine's own pages, styled like t
 
 ## Steps
 
-1. [ ] **Deploy members:** run deploy, `npm install`, `npm run check`. Check that no existing file changed (`git status` shows only new files + package files). Commit.
+1. [x] **Deploy members:** run deploy, `npm install`, `npm run check`. Check that no existing file changed (`git status` shows only new files + package files). Commit.
 2. [ ] **Install Members Area:** run `seed-members.mjs`; read the result (installed or already there).
 3. [ ] **Forms:** `src/components/members/SignInForm.tsx`, `CreateAccountForm.tsx`, `PasswordField.tsx` (eye toggle), `AuthAlert.tsx`, on `useMember`; every hook before any return. Check: `npm run check`. Commit.
 4. [ ] **Pages:** `src/layouts/AuthLayout.astro` (split layout), `src/pages/login.astro`, `src/pages/signup.astro` (replace the shipped `login.astro` mount with ours). Check: `npm run check`, `npm run build`. Commit.
