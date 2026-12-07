@@ -2,7 +2,7 @@
 
 ## Known gotchas
 
-- **SSR & Jasmine stores:** A Jasmine store's loading flag is `true` during SSR—dim UI only on the shopper's own changes.
+- **SSR & kit stores:** A kit store's loading flag is `true` during SSR—dim UI only on the shopper's own changes.
 - **React islands:** Commit range inputs on the native `change` event, not React's per-step `onChange`. Async results that update state need a revision check.
 - **3D models & materials:** Check a model's separate parts before writing color presets; fused parts can't be recolored apart. Neutral shading needs local normalization, or two-tone parts turn gray.
 - **3D tooling & framing:** `glTF Transform`'s `simplify` needs an explicit error. Frame a model standing on the floor yourself (`drei` `Bounds` misframes it). List lazily imported 3D packages in `vite.optimizeDeps.include`, or the dev server reloads mid-request.
