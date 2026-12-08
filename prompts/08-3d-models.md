@@ -65,8 +65,8 @@ A later 3D viewer (the disabled 3D button and thumbnail from plan 07, and Custom
 ## Steps
 
 1. [x] **Script and first upload**: `catalog-models.mjs --only jasmine-circuit-trainer`. (check: the response's `mediaType` and URL are a stored model, not text; `operationStatus` is READY.) Commit.
-2. [ ] **Load it in a browser**: Playwright and Chrome, three.js `GLTFLoader` from its Wix URL. (check: a 200 with CORS allowing the site's origin; the loaded mesh names equal the README parts; a screenshot of the rendered shoe.) **Stop here if it fails.**
-3. [ ] **Upload the other 11** (`--upload`). (check: 12 entries in the result file, each READY with its URL.) Commit.
+2. [x] **Load it in a browser**: Playwright and Chrome, three.js `GLTFLoader` from its Wix URL. (check: a 200 with CORS allowing the site's origin; the loaded mesh names equal the README parts; a screenshot of the rendered shoe.) **Stop here if it fails.**
+3. [x] **Upload the other 11** (`--upload`). (check: 12 entries in the result file, each READY with its URL.) Commit.
 4. [ ] **Collection and rows** (`--collection`). (check: the collection exists with public read; a query returns 12 rows; each row's preset `choiceId`s are exactly the product's Color choice ids; each `parts` count matches the README.) Commit.
 5. [ ] **Verify the read path**: query the collection anonymously through the site's visitor client on the preview, as the viewer will. (check: 12 rows.)
 6. [ ] **Close out**: Result, Status done, readme.

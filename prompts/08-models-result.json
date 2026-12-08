@@ -6,6 +6,83 @@
       "mediaType": "MODEL3D",
       "sizeInBytes": 1858404,
       "localBytes": 1858404
+    },
+    "jasmine-court-1-retro": {
+      "fileId": "9ea05c_cc1154f071c64cc98e30a987c85d033c.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_cc1154f071c64cc98e30a987c85d033c.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 2278568,
+      "localBytes": 2278568
+    },
+    "jasmine-drill-tr": {
+      "fileId": "9ea05c_46059b38ba09432e890453423ed82ff6.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_46059b38ba09432e890453423ed82ff6.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 3589180,
+      "localBytes": 3589180
+    },
+    "jasmine-meridian-premium": {
+      "fileId": "9ea05c_6cd7a13a977c45998cd10e0df157b5ad.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_6cd7a13a977c45998cd10e0df157b5ad.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 2339376,
+      "localBytes": 2339376
+    },
+    "jasmine-mini-court": {
+      "fileId": "9ea05c_294f2d84c7494a06abc184f2e44427c3.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_294f2d84c7494a06abc184f2e44427c3.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 1982148,
+      "localBytes": 1982148
+    },
+    "jasmine-nightshift-high": {
+      "fileId": "9ea05c_3175930a0ba24f5593272d4735eccd14.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_3175930a0ba24f5593272d4735eccd14.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 1991904,
+      "localBytes": 1991904
+    },
+    "jasmine-orbit-high": {
+      "fileId": "9ea05c_7393426c7f254e49bbd84b1212e2cf74.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_7393426c7f254e49bbd84b1212e2cf74.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 2036872,
+      "localBytes": 2036872
+    },
+    "jasmine-pacer-2": {
+      "fileId": "9ea05c_e57e0b08893a4867be44ecf2245e9c2d.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_e57e0b08893a4867be44ecf2245e9c2d.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 4752176,
+      "localBytes": 4752176
+    },
+    "jasmine-sandlot-suede": {
+      "fileId": "9ea05c_8a8af0ed013249f896907822054065ba.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_8a8af0ed013249f896907822054065ba.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 2319644,
+      "localBytes": 2319644
+    },
+    "jasmine-strap-high-lx": {
+      "fileId": "9ea05c_afbfab7d5a4c400eb8972fa29767ade8.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_afbfab7d5a4c400eb8972fa29767ade8.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 2011700,
+      "localBytes": 2011700
+    },
+    "jasmine-summit-high": {
+      "fileId": "9ea05c_c7071e8e61a540748c53b1b835a83247.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_c7071e8e61a540748c53b1b835a83247.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 3133948,
+      "localBytes": 3133948
+    },
+    "jasmine-tempo-run": {
+      "fileId": "9ea05c_79ca8471715d43a586e086ccb04436e3.glb",
+      "url": "https://static.wixstatic.com/3d/9ea05c_79ca8471715d43a586e086ccb04436e3.glb",
+      "mediaType": "MODEL3D",
+      "sizeInBytes": 2025980,
+      "localBytes": 2025980
     }
   }
 }
