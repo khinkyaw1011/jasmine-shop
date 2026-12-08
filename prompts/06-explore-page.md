@@ -82,7 +82,7 @@ Every product, count, price, color and size comes from Wix Stores through the ki
 ## Steps
 
 1. [x] **ProductTile**: move the tile out of `HomeProductRow`, with props for `list`, `page` and `categorySlug`. (check: `npm run check`; the home looks unchanged, with a 1440px screenshot.) Commit.
-2. [ ] **FilterPanel props**: `heading`, `sidebarTop`, `showSort`, `showAvailability`, with defaults that keep the kit's behavior, and the design's group styling. (check: `npm run check`; the diff is additive.) Commit.
+2. [x] **FilterPanel props**: `heading`, `sidebarTop`, `showSort`, `showAvailability`, with defaults that keep the kit's behavior, and the design's group styling. (check: `npm run check`; the diff is additive.) Commit.
 3. [ ] **Explore layout**: `ShopView`, `shop.astro`, `[slug].astro`, the category list with counts, and search. (check: `npm run check`, `npm run build`.) Commit.
 4. [ ] **Tracking**: `src/lib/shop-tracking.ts`, the three events, and `.posthog-events.json`. (check: on the preview, a Playwright spy on `window.posthog.capture` (bot filter defeated) sets a price range, picks a color and a size, searches, clears, clicks a category and a tile, and prints each event; PostHog POSTs return 200.) Commit.
 5. [ ] **Verify**:

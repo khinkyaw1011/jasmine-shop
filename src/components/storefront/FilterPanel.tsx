@@ -12,6 +12,13 @@
 // Apply; dismissing keeps the current results. Sidebar changes commit immediately (a price pair on
 // release/blur, valid only). Picks inside one facet OR together, facets AND together — the store
 // owns that. Styled from the @theme tokens.
+//
+// Jasmine (plan 06, an approved departure from "wire as-is", by additive props only — re-apply them
+// after a kit update): `heading` replaces the toolbar's count and moves the toolbar, chips and
+// results into the right column so the sidebar starts at the top, as the explore design draws it;
+// `sidebarTop` renders above the groups (the category list); `filterTitle` heads the groups;
+// `showSort` / `showAvailability` hide those controls (URL state for them still applies).
+// Without these props the panel renders as shipped. Color facets list before the others.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SORTS, type ShopFilters, type UseShop } from "../../hooks/storefront/useShop";
 import type { CatalogSort } from "../../wix/storefront/catalog";
@@ -37,7 +44,23 @@ function validPricePair(min: string, max: string): boolean {
   return true;
 }
 
-export default function FilterPanel({ shop, children }: { shop: UseShop; children?: ReactNode }) {
+export default function FilterPanel({
+  shop,
+  children,
+  heading,
+  sidebarTop,
+  filterTitle,
+  showSort = true,
+  showAvailability = true,
+}: {
+  shop: UseShop;
+  children?: ReactNode;
+  heading?: ReactNode;
+  sidebarTop?: ReactNode;
+  filterTitle?: string;
+  showSort?: boolean;
+  showAvailability?: boolean;
+}) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [staged, setStaged] = useState<Draft>(() => draftFrom(shop));
   const panelRef = useRef<HTMLElement>(null);
@@ -81,27 +104,31 @@ export default function FilterPanel({ shop, children }: { shop: UseShop; childre
     shop.selectedChoiceIds.length + (shop.filters.inStockOnly ? 1 : 0) + (shop.filters.minPrice || shop.filters.maxPrice ? 1 : 0);
   const choiceName = (id: string) => shop.facets.flatMap((f) => f.choices).find((c) => c.id === id)?.name ?? id;
 
-  return (
-    <div className="flex flex-col gap-4">
-      {/* Toolbar */}
+  const toolbar = (
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {shop.total != null ? `${shop.total} ${shop.total === 1 ? "product" : "products"}` : ""}
-        </p>
+        {heading ?? (
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {shop.total != null ? `${shop.total} ${shop.total === 1 ? "product" : "products"}` : ""}
+          </p>
+        )}
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setSheetOpen(true)} className="rounded-md border border-border px-3 py-1.5 text-sm md:hidden">
             Filters{activeCount ? ` (${activeCount})` : ""}
           </button>
-          <label className="sr-only" htmlFor="shop-sort">Sort by</label>
-          <select id="shop-sort" value={shop.sort} onChange={(e) => shop.setSort(e.target.value as CatalogSort)}
-            className="rounded-md border border-border bg-background px-2 py-1.5 text-sm">
-            {Object.entries(SORTS).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
-          </select>
+          {showSort && (
+            <>
+              <label className="sr-only" htmlFor="shop-sort">Sort by</label>
+              <select id="shop-sort" value={shop.sort} onChange={(e) => shop.setSort(e.target.value as CatalogSort)}
+                className="rounded-md border border-border bg-background px-2 py-1.5 text-sm">
+                {Object.entries(SORTS).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </>
+          )}
         </div>
       </div>
+  );
 
-      {/* Active chips */}
-      {shop.hasActiveFilters && (
+  const chips = shop.hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-1.5" aria-label="Active filters">
           {shop.selectedChoiceIds.map((id) => (
             <button key={id} type="button" onClick={() => shop.toggleChoice(id)} className="rounded-control bg-secondary px-2.5 py-1 text-xs text-foreground">
@@ -118,15 +145,37 @@ export default function FilterPanel({ shop, children }: { shop: UseShop; childre
           )}
           <button type="button" onClick={shop.clearFilters} className="text-xs text-muted-foreground underline">Clear all</button>
         </div>
-      )}
+  );
 
-      {/* Sidebar + results */}
-      <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8">
-        <aside className="hidden md:block" aria-label="Filters">
-          <Groups shop={shop} draft={draftFrom(shop)} onChange={commit} immediate />
-        </aside>
-        <div className="min-w-0">{children}</div>
-      </div>
+  const sidebar = (
+    <aside className="hidden md:block" aria-label="Filters">
+      {sidebarTop}
+      {filterTitle && <h2 className="font-display text-[1.75rem] font-bold uppercase leading-tight">{filterTitle}</h2>}
+      <Groups shop={shop} draft={draftFrom(shop)} onChange={commit} immediate showAvailability={showAvailability} />
+    </aside>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {heading ? (
+        <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-10 lg:gap-14">
+          {sidebar}
+          <div className="flex min-w-0 flex-col gap-5">
+            {toolbar}
+            {chips}
+            {children}
+          </div>
+        </div>
+      ) : (
+        <>
+          {toolbar}
+          {chips}
+          <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8">
+            {sidebar}
+            <div className="min-w-0">{children}</div>
+          </div>
+        </>
+      )}
 
       {/* Sheet — small screens; staged until Apply */}
       {sheetOpen && (
@@ -138,7 +187,7 @@ export default function FilterPanel({ shop, children }: { shop: UseShop; childre
               <button type="button" aria-label="Close filters" onClick={() => setSheetOpen(false)} className="text-xl leading-none">×</button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-              <Groups shop={shop} draft={staged} onChange={setStaged} />
+              <Groups shop={shop} draft={staged} onChange={setStaged} showAvailability={showAvailability} />
             </div>
             <div className="flex gap-2 border-t border-border bg-background px-5 py-3">
               <button type="button" onClick={() => setStaged({ min: "", max: "", inStockOnly: false, choiceIds: [] })}
@@ -154,7 +203,8 @@ export default function FilterPanel({ shop, children }: { shop: UseShop; childre
 }
 
 // The filter groups — one markup for the sidebar (immediate commit) and the sheet (staged).
-function Groups({ shop, draft, onChange, immediate = false }: { shop: UseShop; draft: Draft; onChange: (d: Draft) => void; immediate?: boolean }) {
+function Groups({ shop, draft, onChange, immediate = false, showAvailability = true }: { shop: UseShop; draft: Draft; onChange: (d: Draft) => void; immediate?: boolean; showAvailability?: boolean }) {
+  const facets = [...shop.facets].sort((a, b) => Number(b.isColor) - Number(a.isColor));
   const toggle = (id: string) =>
     onChange({ ...draft, choiceIds: draft.choiceIds.includes(id) ? draft.choiceIds.filter((x) => x !== id) : [...draft.choiceIds, id] });
   return (
@@ -168,13 +218,15 @@ function Groups({ shop, draft, onChange, immediate = false }: { shop: UseShop; d
           immediate={immediate}
         />
       </Group>
-      <Group title="Availability">
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={draft.inStockOnly} onChange={(e) => onChange({ ...draft, inStockOnly: e.target.checked })} />
-          In stock only
-        </label>
-      </Group>
-      {shop.facets.map((facet) => (
+      {showAvailability && (
+        <Group title="Availability">
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={draft.inStockOnly} onChange={(e) => onChange({ ...draft, inStockOnly: e.target.checked })} />
+            In stock only
+          </label>
+        </Group>
+      )}
+      {facets.map((facet) => (
         <Group key={facet.id} title={facet.name} count={facet.choices.filter((c) => draft.choiceIds.includes(c.id)).length}>
           <div className="flex flex-wrap gap-1.5">
             {facet.choices.map((c) => {
@@ -200,7 +252,7 @@ function Groups({ shop, draft, onChange, immediate = false }: { shop: UseShop; d
 function Group({ title, count = 0, children }: { title: string; count?: number; children: ReactNode }) {
   return (
     <details open className="group py-3">
-      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">
+      <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg font-semibold uppercase">
         <span>{title}{count ? <span className="ml-1.5 text-xs text-muted-foreground">({count})</span> : null}</span>
         <span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-180">⌄</span>
       </summary>
