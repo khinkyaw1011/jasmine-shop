@@ -5,6 +5,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useProductDetail } from "../../hooks/storefront/useProductDetail";
+import { useMember } from "../../hooks/members/useMember";
 import OptionPicker from "./OptionPicker";
 import ProductTile from "./ProductTile";
 import { Ribbon } from "./ProductCard";
@@ -14,6 +15,7 @@ import { captureError, track } from "../../lib/analytics";
 import { nodeColors, type ShoeModel } from "./shoe-model";
 import type { ViewerFailure } from "./ShoeViewer";
 import { designNodeColors, startColors, type PartColors } from "./customize-parts";
+import type { DesignInput } from "../../lib/saved-designs";
 import type { SwatchKind } from "./CustomizePanel";
 
 // Plan 09: the 3D viewer is its own chunk, fetched on the first 3D click.
@@ -155,16 +157,77 @@ export default function ProductDetailView(props: {
     touched.current.clear();
     setDraft({ ...start });
   };
+  // Saving (plan 10): signed in → SavedDesigns; signed out → stash the draft and sign in, back here.
+  const member = useMember();
+  const [designTitle, setDesignTitle] = useState("");
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [customizeNote, setCustomizeNote] = useState<string | null>(null);
+  useEffect(() => setSaveStatus((st) => (st === "saved" ? "idle" : st)), [draft, designTitle]);
+  const saveDraft = async (asNew: boolean) => {
+    if (!d.product || !draft) return;
+    setSaveStatus("saving");
+    const colorChoice = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.choiceId === colorChoiceId);
+    const input: DesignInput = {
+      title: designTitle, productId: d.product.id, productSlug: d.product.slug, productName: d.product.name,
+      baseChoiceId: colorChoiceId ?? "", baseColor: colorChoice?.name ?? props.model?.madeFromColor ?? "", colors: draft,
+    };
+    try {
+      const m = await import("../../lib/saved-designs");
+      const id = await m.saveDesign(input, asNew ? null : savedId);
+      setSavedId(id);
+      if (!designTitle.trim()) setDesignTitle(`${d.product.name} design`);
+      setSaveStatus("saved");
+    } catch (e) {
+      setSaveStatus("error");
+    }
+  };
+  const signInToSave = async () => {
+    if (!d.product || !draft) return;
+    const m = await import("../../lib/saved-designs");
+    m.stashDraft({ slug: d.product.slug, title: designTitle, colors: draft, savedId });
+    window.location.assign(`/login?returnTo=${encodeURIComponent(`/products/${d.product.slug}?customize=1`)}`);
+  };
+  // Back from sign-in (?customize=1): reopen 3D + Customize with the stashed draft.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || !d.product || !props.model) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("customize")) return;
+    restored.current = true;
+    void import("../../lib/saved-designs").then((m) => {
+      const stash = m.takeDraft(d.product!.slug);
+      if (stash) {
+        touched.current = new Set(Object.keys(stash.colors));
+        setDraft(stash.colors);
+        setDesignTitle(stash.title);
+        setSavedId(stash.savedId);
+      }
+      openFromLink();
+      params.delete("customize");
+      history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
+    });
+  }, [d.product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // One viewer session per open (tracking): when it opened, and whether the shopper turned or zoomed it.
   const session3d = useRef<{ openedAt: number; interacted: boolean } | null>(null);
   const colorName = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.name;
   const base3d = () => ({ product_id: d.product?.id, product_slug: d.product?.slug });
-  const open3D = (trigger: "button" | "thumbnail") => {
+  const open3D = (trigger: "button" | "thumbnail" | "link") => {
     if (!props.model || mode3d) return;
     session3d.current = { openedAt: performance.now(), interacted: false };
     track("viewer_opened", { ...base3d(), trigger, color: colorName });
     setNote3d(null);
     setMode3d(true);
+  };
+  /** A link (?customize / ?design) opens 3D with Customize already open. */
+  const openFromLink = () => {
+    if (!props.model) return;
+    session3d.current = { openedAt: performance.now(), interacted: false };
+    track("viewer_opened", { ...base3d(), trigger: "link", color: colorName });
+    setNote3d(null);
+    setMode3d(true);
+    setDraft((cur) => cur ?? { ...start });
+    setCustomizing(true);
   };
   const endSession3d = (beforeNavigation = false) => {
     const sess = session3d.current;
@@ -371,7 +434,8 @@ export default function ProductDetailView(props: {
           {customizing && props.model && draft && (
             <Suspense fallback={<div className="h-64 animate-pulse rounded-sm bg-secondary" aria-hidden="true" />}>
               <CustomizePanel model={props.model} productName={p.name} colors={draft} changed={changed}
-                onPick={pickPart} onReset={resetDraft} onDone={() => setCustomizing(false)} />
+                onPick={pickPart} onReset={resetDraft} onDone={() => setCustomizing(false)} note={customizeNote}
+                save={{ loggedIn: member.loggedIn, title: designTitle, onTitle: setDesignTitle, savedId, status: saveStatus, onSave: (asNew) => void saveDraft(asNew), onSignIn: () => void signInToSave() }} />
             </Suspense>
           )}
           <div hidden={customizing}>

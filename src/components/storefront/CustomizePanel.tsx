@@ -3,11 +3,62 @@
 // Selectors (round swatches, ring when picked), the display-font group titles, the secondary button and
 // the form field. Lazy-loaded with the 3D view; the colors live in ProductDetailView, so the 3D shoe
 // follows every pick.
-import type { ReactNode } from "react";
 import { PALETTE, ownColors, partControls, type PartColors } from "./customize-parts";
 import type { ShoeModel } from "./shoe-model";
 
 export type SwatchKind = "own" | "palette" | "custom";
+
+/** The save box: signed in → name + Save (+ Save as new once saved); signed out → Sign in to save. */
+export interface SaveProps {
+  loggedIn: boolean;
+  title: string;
+  onTitle: (t: string) => void;
+  /** The design being edited is already saved (Save updates it). */
+  savedId: string | null;
+  status: "idle" | "saving" | "saved" | "error";
+  error?: string | null;
+  onSave: (asNew: boolean) => void;
+  onSignIn: () => void;
+}
+
+function SaveBox({ s, placeholder }: { s: SaveProps; placeholder: string }) {
+  if (!s.loggedIn) {
+    return (
+      <div className="flex flex-col gap-2">
+        <button type="button" onClick={s.onSignIn} className="btn-secondary w-full justify-between">
+          <span className="flex items-center gap-2.5"><BookmarkIcon /> Sign in to save</span><span aria-hidden="true">›</span>
+        </button>
+        <p className="text-sm text-muted-foreground">Your design is kept while you sign in.</p>
+      </div>
+    );
+  }
+  const busy = s.status === "saving";
+  return (
+    <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); s.onSave(false); }}>
+      <div>
+        <label htmlFor="design-name" className="field-label">Design name</label>
+        <input id="design-name" className="field-input" value={s.title} maxLength={60} placeholder={placeholder} onChange={(e) => s.onTitle(e.target.value)} />
+      </div>
+      <button type="submit" disabled={busy} className="btn-secondary w-full justify-between disabled:opacity-60">
+        <span className="flex items-center gap-2.5"><BookmarkIcon /> {busy ? "Saving…" : s.savedId ? "Save Changes" : "Save Design"}</span><span aria-hidden="true">›</span>
+      </button>
+      {s.savedId && (
+        <button type="button" disabled={busy} onClick={() => s.onSave(true)} className="self-start text-sm font-medium underline underline-offset-4 disabled:opacity-40">Save as new design</button>
+      )}
+      <p role="status" aria-live="polite" className={`text-sm ${s.status === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+        {s.status === "saved" ? <>Saved to <a href="/account#my-designs" className="underline underline-offset-4">My designs</a>.</> : s.status === "error" ? s.error ?? "Couldn't save the design. Try again." : ""}
+      </p>
+    </form>
+  );
+}
+
+function BookmarkIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 3h12v18l-6-4-6 4z" />
+    </svg>
+  );
+}
 
 const swatchCls = (selected: boolean) =>
   `h-9 w-9 shrink-0 rounded-full border border-border ring-offset-2 ring-offset-background md:h-10 md:w-10 ${selected ? "ring-2 ring-foreground" : ""}`;
@@ -26,7 +77,7 @@ export default function CustomizePanel({
   onReset,
   onDone,
   note,
-  saveArea,
+  save,
 }: {
   model: ShoeModel;
   productName: string;
@@ -38,7 +89,7 @@ export default function CustomizePanel({
   onDone: () => void;
   /** A one-line notice (e.g. a saved design opened without some parts). */
   note?: string | null;
-  saveArea?: ReactNode;
+  save?: SaveProps;
 }) {
   const parts = partControls(model);
   const own = ownColors(model);
@@ -94,7 +145,7 @@ export default function CustomizePanel({
           Reset to the picked color
         </button>
       </div>
-      {saveArea && <div className="mt-5">{saveArea}</div>}
+      {save && <div className="mt-5"><SaveBox s={save} placeholder={`${productName} design`} /></div>}
     </section>
   );
 }
