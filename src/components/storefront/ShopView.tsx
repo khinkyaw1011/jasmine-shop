@@ -2,11 +2,12 @@
 // a sidebar with the category list (Wix product counts) and the kit's filter groups, a heading with
 // the live result count and a search box, and a grid of the design's tiles. Everything runs through
 // the kit's useShop: sort/filter/search/paging on Wix, the selection mirrored into the page address.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useShop } from "../../hooks/storefront/useShop";
 import FilterPanel from "./FilterPanel";
 import ProductTile from "./ProductTile";
 import { ProductCardSkeleton } from "./ProductCard";
+import { choiceType, resultCount, trackCategorySelected, trackProductsFiltered, type FilterType } from "../../lib/shop-tracking";
 import type { Category, ProductSummary } from "../../wix/storefront/types";
 
 const byOrder = (a: Category, b: Category) => a.index - b.index || a.name.localeCompare(b.name);
@@ -38,14 +39,23 @@ export default function ShopView(props: {
   // The store reports loading during SSR and the first client fetch; dim only after the
   // shopper's own sort/filter change (prompts/agent_instructions.md, Known gotchas).
   const [touched, setTouched] = useState(false);
+  // Filter tracking (plan 06): each shopper action records its kind; products_filtered is sent once
+  // the store has gone through loading and settled, so it carries the new result count.
+  const pending = useRef<{ type: FilterType; sawLoading: boolean } | null>(null);
   const shop = useMemo(() => {
-    const mark = <A extends unknown[], R>(fn: (...a: A) => R) => (...a: A) => { setTouched(true); return fn(...a); };
+    const mark = <A extends unknown[], R>(fn: (...a: A) => R, kind?: (...a: A) => FilterType) => (...a: A) => {
+      setTouched(true);
+      if (kind) pending.current = { type: kind(...a), sawLoading: false };
+      return fn(...a);
+    };
     return {
       ...rawShop,
       setSort: mark(rawShop.setSort),
-      setFilters: mark(rawShop.setFilters),
-      toggleChoice: mark(rawShop.toggleChoice),
-      clearFilters: mark(rawShop.clearFilters),
+      setFilters: mark(rawShop.setFilters, (next) =>
+        (next.search ?? "") !== (rawShop.filters.search ?? "") ? "search" : "price",
+      ),
+      toggleChoice: mark(rawShop.toggleChoice, (id) => choiceType(rawShop, id)),
+      clearFilters: mark(rawShop.clearFilters, () => "clear"),
       setActiveCategoryId: mark(rawShop.setActiveCategoryId),
     };
   }, [rawShop]);
@@ -56,6 +66,16 @@ export default function ShopView(props: {
   const scope = scopeId ? categories.find((c) => c.id === scopeId) ?? null : null;
   const links = categoryLinks(categories, scopeId);
   const scopeSlug = scope?.slug ?? "all";
+  const count = resultCount(shop);
+
+  // A refetch keeps `loading` false (the store marks the new selection current at once) and resets
+  // `total` to null until the results land, so null → number is the "settled" signal.
+  useEffect(() => {
+    const p = pending.current;
+    if (!p) return;
+    if (loading || total === null) { p.sawLoading = true; return; }
+    if (p.sawLoading) { pending.current = null; if (!error) trackProductsFiltered(shop, p.type, scopeSlug); }
+  }, [loading, total, error, shop, scopeSlug]);
 
   // Heading: "N sneakers" on /shop, "N Lifestyle sneakers" for a sport (a child of Sports), else "N {name}".
   const sports = categories.find((c) => c.slug === "sports" && c.parentId === null);
@@ -77,7 +97,7 @@ export default function ShopView(props: {
   const heading = (
     <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-8 gap-y-4">
       <h1 className="min-w-0 font-display text-[2.25rem] font-bold uppercase leading-none md:text-[2.75rem] lg:text-[3.25rem]" aria-live="polite">
-        {total != null && `${total} `}
+        {count != null && `${count} `}
         {label}
       </h1>
       <form role="search" onSubmit={submitSearch} className="flex w-full sm:w-80">
@@ -101,10 +121,11 @@ export default function ShopView(props: {
     <nav aria-label="Categories" className="mb-12">
       <h2 className="font-display text-[1.75rem] font-bold uppercase leading-tight">Sneakers</h2>
       <ul className="mt-5 flex flex-col gap-4">
-        {links.map((c) => (
+        {links.map((c, i) => (
           <li key={c.id}>
             <a
               href={`/category/${c.slug}`}
+              onClick={() => trackCategorySelected(c, i + 1, scopeSlug)}
               aria-current={isActive(c) ? "page" : undefined}
               className={`block font-display text-lg font-semibold uppercase no-underline ${
                 isActive(c) ? "border-l-2 border-foreground pl-4 text-foreground" : "text-muted-foreground hover:text-foreground"
@@ -122,10 +143,11 @@ export default function ShopView(props: {
   // Under md the sidebar is the kit's bottom sheet; the categories become a row of links.
   const mobileCategories = links.length > 0 && (
     <nav aria-label="Categories" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:hidden">
-      {links.map((c) => (
+      {links.map((c, i) => (
         <a
           key={c.id}
           href={`/category/${c.slug}`}
+          onClick={() => trackCategorySelected(c, i + 1, scopeSlug)}
           aria-current={isActive(c) ? "page" : undefined}
           className={`shrink-0 rounded-sm border px-3.5 py-2 font-display text-base font-semibold uppercase no-underline ${
             isActive(c) ? "border-foreground bg-foreground text-background" : "border-border bg-card text-foreground"

@@ -1,6 +1,6 @@
 # 06 · Explore page (shop and category pages) from the design, with filter tracking
 
-Status: approved
+Status: done
 
 Request:
 - "Build the expore page from the attached design using real wix data from the storefront part of the mix headless kit skill."
@@ -121,4 +121,21 @@ Every product, count, price, color and size comes from Wix Stores through the ki
 
 ## Result
 
-_To be filled in at close-out._
+Done on 2026-12-08.
+
+- `/shop` and every `/category/[slug]` use the explore layout:
+  - the "Sneakers" list with Wix counts, e.g. LIFESTYLE (4), RUNNING (2), and no number on Sports;
+  - FILTER with Price, Color and Size;
+  - the live "4 LIFESTYLE SNEAKERS" heading with search;
+  - a 3-column grid of the shared `ProductTile`.
+- Shared links work. `/shop?min=120&choice=…` opened in a fresh browser showed the same chips (Cloud White, Price 120–690), the same min field and the same count. `q=` is written for searches.
+- Tracking was verified on the preview with the Playwright spy:
+  - `products_filtered` for price (19 results), color, size, clear (33) and search ("court", 4);
+  - `category_selected` (beacon);
+  - `product_clicked` with `page: explore`;
+  - all PostHog POSTs returned 200.
+- Deviations found while testing:
+  - **On a refetch, the kit store keeps `loading` false** (`query()` marks the new selection current at once) and resets `total` to null. Tracking waits for `total` to go null and then return. The kit's dimming during a refetch therefore never shows; this was already true before this plan.
+  - **The kit's count ignores the name search**: `countProducts` gets the filter without the search expression, so "court" read 33 while the grid showed 4. `resultCount()` in `src/lib/shop-tracking.ts` uses the loaded results while a search is active (no number while more pages exist), for both the heading and the event. The data layer is unchanged; this is worth reporting to Wix.
+- No overflow at 1440px or 390px, and no page errors. `npm run check` and `npm run build` pass.
+- Lesson: with a kit store, check what the flags really do in `getState()` before keying behavior on them.
