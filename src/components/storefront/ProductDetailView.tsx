@@ -94,6 +94,8 @@ export default function ProductDetailView(props: {
   perks?: Perk[];
   recommendations?: ProductSummary[];
   mainCategory?: { slug: string; name: string } | null;
+  /** The main category's path, top-level first (built by the page from the visible categories). */
+  crumbs?: { slug: string; name: string }[];
 }) {
   // Hooks first, branches after.
   const d = useProductDetail(props);
@@ -161,17 +163,17 @@ export default function ProductDetailView(props: {
   ].filter((r): r is [string, string] => !!r[1]);
   const perks: Perk[] = props.perks?.length ? [...props.perks, { title: "Secure Checkout", text: "Checkout secured by Wix", icon: "lock" }] : [];
   const recs = props.recommendations ?? [];
-  const thumbBtn = "aspect-square w-16 shrink-0 overflow-hidden rounded-sm border bg-surface md:w-full";
+  const thumbBtn = "aspect-square w-12 shrink-0 overflow-hidden rounded-sm border bg-surface md:w-full";
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-5 md:px-10 md:pb-24 md:pt-8">
       <div className="md:grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-10 lg:gap-14">
         {/* Gallery: thumbnails left of the photo on md+, a row under a bounded band on phones. */}
         <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start md:gap-6">
-          <div className="relative flex max-h-[45vh] flex-1 items-center justify-center overflow-hidden rounded-sm bg-surface md:aspect-square md:max-h-none">
+          <div className="relative flex max-h-[32vh] flex-1 items-center justify-center overflow-hidden rounded-sm bg-surface md:aspect-square md:max-h-none">
             {"src" in primaryImg ? (
               <img {...primaryImg} loading="eager" alt={colorway && colorGroup?.choices.some((c) => c.selected) ? `${p.name} in ${colorway}` : p.name}
-                className="h-full max-h-[45vh] w-full object-contain md:max-h-none" />
+                className="h-full max-h-[32vh] w-full object-contain md:max-h-none" />
             ) : (
               <div className="flex aspect-square w-full items-center justify-center text-muted-foreground">{p.name}</div>
             )}
@@ -212,27 +214,27 @@ export default function ProductDetailView(props: {
         </div>
 
         {/* Buy column */}
-        <div className="mt-6 md:mt-0">
-          {p.breadcrumbs.length > 0 && (
-            <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+        <div className="mt-4 md:mt-0">
+          {(props.crumbs?.length ?? 0) > 0 && (
+            <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground md:mb-3">
               <a href="/" className="text-muted-foreground no-underline hover:text-foreground">Home</a>
-              {p.breadcrumbs.map((c) => (
-                <span key={c.id} className="contents">
+              {props.crumbs!.map((c) => (
+                <span key={c.slug} className="contents">
                   <span aria-hidden="true">/</span>
                   <a href={`/category/${c.slug}`} className="text-muted-foreground no-underline hover:text-foreground">{c.name}</a>
                 </span>
               ))}
             </nav>
           )}
-          {props.mainCategory && <p className="text-sm text-muted-foreground">{props.mainCategory.name} shoe</p>}
+          {props.mainCategory && <p className="hidden text-sm text-muted-foreground md:block">{props.mainCategory.name} shoe</p>}
           {p.ribbons.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {p.ribbons.map((r) => <Ribbon key={r} label={r} />)}
             </div>
           )}
-          <h1 className="mt-1 font-display text-[2.25rem] font-bold uppercase leading-[1.05] md:text-[2.75rem]">{p.name}</h1>
+          <h1 className="mt-1 font-display text-[2rem] font-bold uppercase leading-[1.05] md:text-[2.75rem]">{p.name}</h1>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
-            <span className={`font-display text-[2rem] font-bold leading-none ${d.compareAtPrice ? "text-brand-text" : ""}`}>{d.price}</span>
+            <span className={`font-display text-[1.75rem] font-bold leading-none md:text-[2rem] ${d.compareAtPrice ? "text-brand-text" : ""}`}>{d.price}</span>
             {d.compareAtPrice && (
               <span className="font-display text-xl text-muted-foreground line-through">
                 <span className="sr-only">Was </span>{d.compareAtPrice}
@@ -242,7 +244,7 @@ export default function ProductDetailView(props: {
           </div>
           {p.discountNames.length > 0 && <p className="mt-1 text-sm font-medium text-brand-text">{p.discountNames.join(" · ")}</p>}
 
-          <div className="mt-7">
+          <div className="mt-4 md:mt-7">
             <OptionPicker detail={d} appearance="design" />
           </div>
         </div>

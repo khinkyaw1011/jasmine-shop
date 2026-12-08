@@ -1,6 +1,6 @@
 # 07 · Product page from the design, with view and add-to-cart tracking
 
-Status: approved
+Status: done
 
 Request:
 - "Build the product page from the attached design using real wix data from the storefront part of the wix headless kit skill."
@@ -110,4 +110,27 @@ The owner sees in PostHog each product view and each add to cart, with the produ
 
 ## Result
 
-_To be filled in at close-out._
+Done on 2026-12-08.
+
+- `/products/<slug>` follows `wix-details.png`:
+  - vertical thumbnails plus the disabled 3D thumbnail, and the photo with arrows, a full-screen view (Escape closes it) and the disabled 3D button;
+  - breadcrumbs, "Running shoe", the name, the sale price with its "was" price, "Color: Ocean Blue" swatches, the 5-column size grid, and the full-width Add to Cart (heart hidden);
+  - the perk strip (2 CMS rows plus Secure Checkout), About This Product with the 4 Features lines, Product Details (Colorway, Material, Product Care), and 4 recommendations.
+- Verified on the preview with Playwright (Pacer 2):
+  - the color pick swaps the photo, and the arrows and full screen work;
+  - both 3D controls are disabled, and "Choose Size" shows while the button is disabled;
+  - the add opens the drawer with "Color: Ocean Blue, Size: 8.5";
+  - at 390px Add to Cart starts at y=784 of 844;
+  - no overflow and no page errors.
+- Events seen by the spy, with all PostHog POSTs returning 200:
+  - `product_viewed` with `compare_at_price` and `category_slug: running`;
+  - `product_added_to_cart` with `product_name`, `price`, `options: ["Color: Ocean Blue","Size: 8.5"]` and `source: product_page`;
+  - `product_clicked` with `list: recommendations`.
+- Deviations:
+  - **Main category**: the product's own `breadcrumbs` point at Wix's hidden "All Products". The page now picks the shoe's sport (a child of Sports), else its first visible category, and builds the breadcrumbs from that category's parents.
+  - **First screen at 390px**: the optional Design code field moved under Add to Cart in the design look (a mandatory one stays above), and the mobile photo band is `32vh`.
+  - **`source`** comes from an explicit marker (`src/lib/add-source.ts`) set by the product page's own button, not from the URL. With the URL, a quick-add from a recommendation tile on a product page would read as `product_page`.
+  - `product_viewed` has no `currency`: `ProductDetail` doesn't carry one. The cart events do.
+  - Steps 1–4 were committed together, because the server props and the view depend on each other.
+  - The recommendation tiles' bag sends the shopper to the product page (the Design code field), so the quick-add `source` was only checked by code.
+- `npm run check` and `npm run build` pass.

@@ -3,9 +3,9 @@
 // page's title, description and social tags in the dashboard, and register it in the sitemap.
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ProductDetailView from "../../components/storefront/ProductDetailView";
-import { fetchProductBySlug, fetchProductsByCategory, fetchProducts } from "../../wix/storefront/catalog";
+import { fetchProductBySlug, fetchProductsByCategory, fetchProducts, fetchCategories } from "../../wix/storefront/catalog";
 import { queryItems } from "../../wix/cms/items";
-import type { ProductSummary } from "../../wix/storefront/types";
+import type { Category, ProductSummary } from "../../wix/storefront/types";
 import type { Perk } from "../../components/storefront/ProductDetailView";
 import { WIX_APPS } from "@wix/essentials";
 import { SEO } from "@wix/seo/components";
@@ -49,7 +49,19 @@ if (!product) {
 
 // Plan 07: the perk strip (HomePromos perk rows, Wix CMS) and You Might Also Like (the main
 // category's shoes minus this one, topped up from the catalog). Each read fails on its own.
-const main = product.breadcrumbs.at(-1) ?? null;
+// The main category is the shoe's sport (a child of Sports), else its first visible category —
+// never Wix's hidden "All Products", which the product's own breadcrumbs point at.
+let categories: Category[] = [];
+try {
+  categories = await fetchCategories();
+} catch {
+  /* no label, crumbs or category recommendations then */
+}
+const own = categories.filter((c) => product.categoryIds.includes(c.id) && c.slug !== "all-products");
+const sports = categories.find((c) => c.slug === "sports" && c.parentId === null);
+const main = own.find((c) => sports && c.parentId === sports.id) ?? own.find((c) => !categories.some((x) => x.parentId === c.id)) ?? own[0] ?? null;
+const crumbs: { slug: string; name: string }[] = [];
+for (let c: Category | undefined = main ?? undefined; c; c = categories.find((x) => x.id === c!.parentId)) crumbs.unshift({ slug: c.slug, name: c.name });
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const [perkRes, relatedRes, fillRes] = await Promise.allSettled([
   queryItems("HomePromos", {
@@ -78,5 +90,6 @@ for (const p of [...(relatedRes.status === "fulfilled" ? relatedRes.value : []),
     perks={perks}
     recommendations={recommendations}
     mainCategory={main ? { slug: main.slug, name: main.name } : null}
+    crumbs={crumbs}
   />
 </SiteLayout>

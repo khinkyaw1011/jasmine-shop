@@ -16,9 +16,12 @@
 //
 // Jasmine (plan 07): `appearance="design"` restyles the same controls to the product-page design —
 // "Color: <picked name>" legends, large round swatches, a 5-column size grid, a tall Add to Cart with
-// the bag icon. Classes only; the gating, modifiers, plans, notify-me and errors are unchanged.
+// the bag icon. An optional free-text field (Design code) moves under the button so the button
+// stays in the first screen on phones; a mandatory one stays above. Gating, plans, notify-me and
+// errors are unchanged.
 import { useState } from "react";
 import { ONE_TIME_PLAN, type UseProductDetail } from "../../hooks/storefront/useProductDetail";
+import { markAddSource } from "../../lib/add-source";
 
 export default function OptionPicker({
   detail: d,
@@ -37,18 +40,32 @@ export default function OptionPicker({
   if (!d.product) return null;
   const design = appearance === "design";
   const legend = design
-    ? "mb-3 font-display text-lg font-semibold"
+    ? "mb-2 font-display text-lg font-semibold md:mb-3"
     : "mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground";
   const swatch = (selected: boolean) =>
     design
-      ? `h-10 w-10 rounded-full border border-border ring-offset-2 ring-offset-background disabled:opacity-30 ${selected ? "ring-2 ring-foreground" : ""}`
+      ? `h-9 w-9 rounded-full border border-border md:h-10 md:w-10 ring-offset-2 ring-offset-background disabled:opacity-30 ${selected ? "ring-2 ring-foreground" : ""}`
       : `h-8 w-8 rounded-full border-2 disabled:opacity-30 ${selected ? "border-foreground" : "border-border"}`;
   const pill = (selected: boolean) =>
     design
-      ? `h-12 rounded-sm border font-display text-lg font-semibold disabled:line-through disabled:opacity-40 ${selected ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`
+      ? `h-10 rounded-sm border font-display text-lg md:h-12 font-semibold disabled:line-through disabled:opacity-40 ${selected ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`
       : `rounded-control border px-3 py-1 text-sm disabled:line-through disabled:opacity-40 ${selected ? "border-foreground bg-foreground text-background" : "border-border"}`;
+  const textModifiers = (which: "before" | "after") =>
+    d.product!.modifiers.filter((m) => m.type === "text" && (!design || (which === "after") === !m.mandatory)).map((m) => {
+        const value = d.modifierValues[m.key] ?? "";
+        return (
+          <label key={m.key} className={`flex flex-col gap-1.5 ${legend} mb-0`}>
+            <span className="flex justify-between">
+              <span>{m.title}{m.mandatory ? " *" : ""}</span>
+              {m.maxChars && <span className="tabular-nums normal-case tracking-normal">{value.length}/{m.maxChars}</span>}
+            </span>
+            <textarea rows={2} value={value} maxLength={m.maxChars ?? undefined} onChange={(e) => d.setModifier(m.key, e.target.value)}
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground" />
+          </label>
+        );
+    });
   return (
-    <div className={`flex flex-col ${design ? "gap-6" : "gap-3"}`}>
+    <div className={`flex flex-col ${design ? "gap-4 md:gap-6" : "gap-3"}`}>
       {d.optionGroups.map((g) => (
         <fieldset key={g.id}>
           <legend className={legend}>
@@ -97,19 +114,7 @@ export default function OptionPicker({
           </div>
         </fieldset>
       ))}
-      {d.product.modifiers.filter((m) => m.type === "text").map((m) => {
-        const value = d.modifierValues[m.key] ?? "";
-        return (
-          <label key={m.key} className={`flex flex-col gap-1.5 ${legend} mb-0`}>
-            <span className="flex justify-between">
-              <span>{m.title}{m.mandatory ? " *" : ""}</span>
-              {m.maxChars && <span className="tabular-nums normal-case tracking-normal">{value.length}/{m.maxChars}</span>}
-            </span>
-            <textarea rows={2} value={value} maxLength={m.maxChars ?? undefined} onChange={(e) => d.setModifier(m.key, e.target.value)}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground" />
-          </label>
-        );
-      })}
+      {textModifiers("before")}
       {d.plans.length > 0 && (
         <fieldset>
           <legend className={legend}>Purchase option</legend>
@@ -149,10 +154,13 @@ export default function OptionPicker({
         <button
           type="button"
           disabled={!d.canAdd || d.adding}
-          onClick={() => d.add().then(() => onAdded?.()).catch(() => {})}
+          onClick={() => {
+            if (design) markAddSource("product_page"); // plan 07: the product page's own button
+            d.add().then(() => onAdded?.()).catch(() => {});
+          }}
           className={
             design
-              ? "flex min-h-14 flex-1 items-center justify-center gap-3 rounded-sm bg-primary font-display text-xl font-semibold text-primary-foreground hover:bg-hover disabled:opacity-50 disabled:hover:bg-primary"
+              ? "flex min-h-12 flex-1 items-center md:min-h-14 justify-center gap-3 rounded-sm bg-primary font-display text-xl font-semibold text-primary-foreground hover:bg-hover disabled:opacity-50 disabled:hover:bg-primary"
               : "flex-1 rounded-control bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           }
         >
@@ -164,6 +172,7 @@ export default function OptionPicker({
           {d.adding ? "Adding…" : d.isPreorder ? "Pre-order" : design ? "Add to Cart" : "Add to cart"}
         </button>
       </div>
+      {design && textModifiers("after")}
       {d.remaining !== null && d.remaining > 0 && d.remaining <= 10 && d.canAdd && !d.isPreorder && (
         <p className="text-xs text-muted-foreground">Only {d.remaining} left in stock</p>
       )}

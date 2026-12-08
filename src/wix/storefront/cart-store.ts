@@ -15,6 +15,7 @@ import {
   type AddToCartExtras,
 } from "./cart";
 import { captureError, logEvent, track } from "../../lib/analytics";
+import { takeAddSource } from "../../lib/add-source";
 
 export interface CartState {
   cart: Cart | null;
@@ -84,11 +85,20 @@ export async function addLine(
   extras?: AddToCartExtras,
 ): Promise<void> {
   setState({ pendingProductId: productId });
+  // The line this add created or grew (cart lines carry no product id): compare before and after.
+  const source = takeAddSource();
+  const before = new Map((state.cart?.lines ?? []).map((l) => [l.lineItemId, l.quantity]));
   try {
     await run(() => apiAdd(productId, variantId, quantity, extras));
+    const line = state.cart?.lines.find((l) => (before.get(l.lineItemId) ?? 0) < l.quantity);
     track("product_added_to_cart", {
       product_id: productId,
       variant_id: variantId ?? undefined,
+      product_name: line?.productName,
+      price: line?.unitPrice,
+      // Option labels only (Color, Size) — never the shopper's free-text "Design code".
+      options: line?.descriptionLines.filter((t) => /^(color|colour|size)s*:/i.test(t)),
+      source,
       quantity,
       cart_item_count: state.cart?.itemCount,
       currency: state.cart?.currency,
