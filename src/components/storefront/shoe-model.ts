@@ -33,3 +33,20 @@ export function toShoeModel(row: Record<string, unknown> | null): ShoeModel | nu
     presets,
   };
 }
+
+/** The preset for a Color choice id, else the model's own colorway, else the first preset. */
+export function presetFor(model: ShoeModel, choiceId?: string | null) {
+  return (
+    model.presets.find((p) => p.choiceId === choiceId) ??
+    model.presets.find((p) => p.color === model.madeFromColor) ??
+    model.presets[0]
+  );
+}
+
+/** Mesh node → hex for a preset (a zone the preset doesn't color keeps the model's own color). */
+export function nodeColors(model: ShoeModel, choiceId?: string | null): Record<string, string> {
+  const zones = presetFor(model, choiceId).zones;
+  const out: Record<string, string> = {};
+  for (const p of model.parts) if (zones[p.zone]) out[p.node] = zones[p.zone];
+  return out;
+}
