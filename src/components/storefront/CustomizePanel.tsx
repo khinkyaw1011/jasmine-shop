@@ -3,7 +3,7 @@
 // Selectors (round swatches, ring when picked), the display-font group titles, the secondary button and
 // the form field. Lazy-loaded with the 3D view; the colors live in ProductDetailView, so the 3D shoe
 // follows every pick.
-import { PALETTE, ownColors, partControls, type PartColors } from "./customize-parts";
+import { PALETTE, ownColorName, ownColors, partControls, type PartColors } from "./customize-parts";
 import type { ShoeModel } from "./shoe-model";
 
 export type SwatchKind = "own" | "palette" | "custom";
@@ -63,9 +63,9 @@ function BookmarkIcon() {
 const swatchCls = (selected: boolean) =>
   `h-9 w-9 shrink-0 rounded-full border border-border ring-offset-2 ring-offset-background md:h-10 md:w-10 ${selected ? "ring-2 ring-foreground" : ""}`;
 
-function colorName(hex: string | undefined) {
+function colorName(model: ShoeModel, hex: string | undefined) {
   if (!hex) return "";
-  return PALETTE.find((p) => p.hex.toUpperCase() === hex.toUpperCase())?.name ?? hex.toUpperCase();
+  return PALETTE.find((p) => p.hex.toUpperCase() === hex.toUpperCase())?.name ?? ownColorName(model, hex) ?? hex.toUpperCase();
 }
 
 export default function CustomizePanel({
@@ -113,11 +113,11 @@ export default function CustomizePanel({
             <fieldset key={part.label} aria-describedby={`${id}-current`}>
               <legend className="mb-2 flex w-full items-baseline justify-between gap-3 font-display text-lg font-semibold">
                 <span>{part.label}</span>
-                <span id={`${id}-current`} className="font-sans text-sm font-normal text-muted-foreground">{colorName(current)}</span>
+                <span id={`${id}-current`} className="font-sans text-sm font-normal text-muted-foreground">{colorName(model, current)}</span>
               </legend>
               <div className="flex flex-wrap items-center gap-2.5">
                 {own.map((hex) => (
-                  <button key={hex} type="button" title={hex} aria-label={`${part.label}: ${hex} (this shoe's color)`} aria-pressed={current === hex}
+                  <button key={hex} type="button" title={ownColorName(model, hex) ?? hex} aria-label={`${part.label}: ${ownColorName(model, hex) ?? hex}`} aria-pressed={current === hex}
                     onClick={() => onPick(part.label, hex, "own")} className={swatchCls(current === hex)} style={{ background: hex }} />
                 ))}
                 <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />

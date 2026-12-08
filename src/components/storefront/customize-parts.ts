@@ -63,6 +63,13 @@ export function ownColors(model: ShoeModel): string[] {
   return out;
 }
 
+/** A readable name for one of the shoe's own colors: the colorway and zone it comes from. */
+export function ownColorName(model: ShoeModel, hex: string): string | null {
+  const h = norm(hex);
+  for (const p of model.presets) for (const [zone, z] of Object.entries(p.zones)) if (norm(z) === h) return `${p.color} ${zone}`;
+  return null;
+}
+
 /** A stored design's colors, keeping only parts the model still has (and valid hexes). */
 export function fromStored(model: ShoeModel, stored: unknown): { colors: PartColors; dropped: number } {
   const labels = new Set(partControls(model).map((c) => c.label));

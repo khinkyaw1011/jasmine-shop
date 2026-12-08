@@ -228,8 +228,13 @@ export default function ProductDetailView(props: {
             if (dropped) setCustomizeNote("Some parts of this design no longer exist on the shoe, so they use the picked color.");
           }
         } catch (e) {
-          captureError(e, { stage: "design_open", product_slug: d.product!.slug });
-          setCustomizeNote("Your saved design couldn't be opened. Try again from My designs.");
+          // Signed out (or someone else's design): Wix refuses the read (WDE0027) — a sign-in prompt, not an error.
+          if (/WDE0027|permission/i.test(String((e as Error)?.message ?? e))) {
+            setCustomizeNote("Sign in to open your saved design.");
+          } else {
+            captureError(e, { stage: "design_open", product_slug: d.product!.slug });
+            setCustomizeNote("Your saved design couldn't be opened. Try again from My designs.");
+          }
         }
         openFromLink("saved_design");
         clearParams();
