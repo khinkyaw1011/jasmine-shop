@@ -1,6 +1,10 @@
-# Wix Astro Commerce Template
+# Jasmine
 
-**[Live demo](https://jlgivq-headlessstack.wix-app-host.com)**
+A sneaker storefront on Wix Headless: Astro and React, with Wix Stores for the catalog, cart and checkout, a 3D product view with Customize, and PostHog analytics.
+
+![Jasmine home page hero](docs/hero.png)
+
+## Built on the Wix Astro Commerce Template
 
 A minimal Astro + React storefront wireframe backed by Wix Stores and Wix eCommerce. It exists to show the right way to wire an Astro site to Wix business solutions — the UI is a thin starting point for your own design.
 
