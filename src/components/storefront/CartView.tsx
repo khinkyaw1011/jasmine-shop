@@ -55,7 +55,7 @@ function Swatches({ swatches }: { swatches: LineSwatch[] }) {
 function LineRow({ line, index, swatches }: { line: CartLine; index: number; swatches?: LineSwatch[] }) {
   const { busy, updateQuantity, removeLine } = useCart();
   const { colorway, rest } = lineDetails(line);
-  const code = designCodeIn(line.descriptionLines);
+  const code = designCodeIn(line.descriptionLines, line.customText);
   const status = lineStatusCopy(line);
   const atMax = line.availableQuantity !== null && line.quantity >= line.availableQuantity;
   const href = line.productSlug ? `/products/${line.productSlug}` : null;
@@ -197,7 +197,7 @@ export default function CartView({ perks, recommendations }: { perks: Perk[]; re
   const lines = cart?.lines ?? [];
   const inCart = new Set(lines.map((l) => l.productId));
   const recs = recommendations.filter((p) => !inCart.has(p.id)).slice(0, 4);
-  const swatches = useDesignSwatches(lines.map((l) => ({ key: l.lineItemId, productId: l.productId, code: designCodeIn(l.descriptionLines) })));
+  const swatches = useDesignSwatches(lines.map((l) => ({ key: l.lineItemId, productId: l.productId, code: designCodeIn(l.descriptionLines, l.customText) })));
   const allPerks = useMemo(() => (perks.length ? [...perks, { title: "Secure Checkout", text: "Checkout secured by Wix", icon: "lock" }] : []), [perks]);
 
   // cart_viewed once, when the cart has loaded.
@@ -211,7 +211,7 @@ export default function CartView({ perks, recommendations }: { perks: Perk[]; re
       subtotal: cart.subtotal,
       total: cart.total,
       coupon: cart.coupon?.code ?? null,
-      has_custom_design: cart.lines.some((l) => designCodeIn(l.descriptionLines)),
+      has_custom_design: cart.lines.some((l) => designCodeIn(l.descriptionLines, l.customText)),
     });
   }, [cart]);
 

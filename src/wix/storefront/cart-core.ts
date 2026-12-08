@@ -89,6 +89,10 @@ export function toLine(raw: Raw, currency: string, imgSrc: ImgSrc): CartLine {
         return label && value ? `${label}: ${value}` : value || label;
       })
       .filter(Boolean),
+    // Jasmine (plan 11): V2 lines keep free text here, not in descriptionLines.
+    customText: Object.fromEntries(
+      Object.entries((raw.source?.catalogReference?.options?.customTextFields ?? {}) as Record<string, unknown>).filter(([, v]) => typeof v === "string") as [string, string][],
+    ),
     status: raw.status ?? "IN_STOCK", // not IN_STOCK → the line can't be checked out as-is
     subscription: subscriptionTerms(raw.attributes?.subscriptionInfo),
   };

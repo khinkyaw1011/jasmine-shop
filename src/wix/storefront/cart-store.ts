@@ -99,6 +99,8 @@ export async function addLine(
       // Option labels only (Color, Size) — never the shopper's free-text "Design code".
       options: line?.descriptionLines.filter((t) => /^(color|colour|size)s*:/i.test(t)),
       source,
+      // Jasmine (plan 11): whether the line carries a Customize design code (never the text itself).
+      design_code: Object.values(extras?.customTextFields ?? {}).some((v) => /^JS\d+-/i.test(v)),
       quantity,
       cart_item_count: state.cart?.itemCount,
       currency: state.cart?.currency,

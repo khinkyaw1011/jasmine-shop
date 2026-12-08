@@ -22,6 +22,7 @@
 import { useState, type ReactNode } from "react";
 import { ONE_TIME_PLAN, type UseProductDetail } from "../../hooks/storefront/useProductDetail";
 import { markAddSource } from "../../lib/add-source";
+import { DESIGN_CODE_FIELD } from "./customize-parts";
 
 export default function OptionPicker({
   detail: d,
@@ -58,7 +59,8 @@ export default function OptionPicker({
       ? `h-10 rounded-sm border font-display text-lg md:h-12 font-semibold disabled:line-through disabled:opacity-40 ${selected ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`
       : `rounded-control border px-3 py-1 text-sm disabled:line-through disabled:opacity-40 ${selected ? "border-foreground bg-foreground text-background" : "border-border"}`;
   const textModifiers = (which: "before" | "after") =>
-    d.product!.modifiers.filter((m) => m.type === "text" && (!design || (which === "after") === !m.mandatory)).map((m) => {
+    // Plan 11: the Design code field is filled by Customize only, so it's never drawn.
+    d.product!.modifiers.filter((m) => m.type === "text" && m.title !== DESIGN_CODE_FIELD && (!design || (which === "after") === !m.mandatory)).map((m) => {
         const value = d.modifierValues[m.key] ?? "";
         return (
           <label key={m.key} className={`flex flex-col gap-1.5 ${legend} mb-0`}>

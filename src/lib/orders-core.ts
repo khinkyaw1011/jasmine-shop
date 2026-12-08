@@ -76,7 +76,7 @@ export function toOrderSummary(raw: Raw): OrderSummary {
       name: text(l.productName),
       imageUrl: imgSrc(l.image, 200, 200),
       details: d,
-      designCode: designCodeIn(d),
+      designCode: designCodeIn(d, l.catalogReference?.options?.customTextFields),
       quantity: Number(l.quantity) || 0,
       price: money(l.totalPriceAfterTax ?? l.totalPriceBeforeTax ?? l.price, currency),
     };

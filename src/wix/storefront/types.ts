@@ -268,6 +268,8 @@ export interface CartLine {
   productUrl: string;
   /** Human-readable option/modifier labels, e.g. ["Color: Ink", "Size: M"]. */
   descriptionLines: string[];
+  /** Jasmine (plan 11): the free-text modifier values on the line (e.g. { "Design code": "JS1-04A0" }). */
+  customText: Record<string, string>;
   /** IN_STOCK | PARTIALLY_IN_STOCK | OUT_OF_STOCK | REMOVED_FROM_CATALOG — not IN_STOCK → the line can't be checked out as-is. */
   status: string;
   /**

@@ -13,9 +13,9 @@ import { Ribbon } from "./ProductCard";
 import { imgAttrs } from "../../wix/media";
 import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
 import { captureError, track } from "../../lib/analytics";
-import { nodeColors, type ShoeModel } from "./shoe-model";
+import { nodeColors, presetFor, type ShoeModel } from "./shoe-model";
 import type { ViewerFailure } from "./ShoeViewer";
-import { decodeDesign, designNodeColors, encodeDesign, isChanged, modelZones, toStored, zoneColors, type Design } from "./customize-parts";
+import { DESIGN_CODE_FIELD, decodeDesign, designNodeColors, encodeDesign, isChanged, modelZones, toStored, zoneColors, type Design } from "./customize-parts";
 import type { DesignInput } from "../../lib/saved-designs";
 import type { SwatchKind } from "./CustomizePanel";
 
@@ -109,6 +109,23 @@ export default function ProductDetailView(props: {
   const design: Design = useMemo(() => ({ baseChoiceId: colorChoiceId, picks }), [colorChoiceId, picks]);
   const designCode = props.model ? encodeDesign(props.model, design) : "";
   const changed = isChanged(design);
+  // Plan 11: while Customize is open on a changed design, Add to Cart carries its code in the
+  // product's "Design code" text field (hidden from shoppers); otherwise the field stays empty.
+  const codeKey = d.product?.modifiers.find((m) => m.type === "text" && m.title === DESIGN_CODE_FIELD)?.key;
+  const cartCode = customizing && changed ? designCode : "";
+  useEffect(() => {
+    if (codeKey && (d.modifierValues[codeKey] ?? "") !== cartCode) d.setModifier(codeKey, cartCode);
+  }, [codeKey, cartCode]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onAdded = () => {
+    if (!cartCode) return;
+    track("custom_design_added_to_cart", {
+      product_id: d.product?.id,
+      product_slug: d.product?.slug,
+      parts_changed: Object.values(picks).filter((i) => i > 0).length,
+      zone_count: zones.length,
+      signed_in: member.loggedIn,
+    });
+  };
   const colors3d = useMemo(() => {
     if (!props.model) return {};
     return customizing ? designNodeColors(props.model, design) : nodeColors(props.model, colorChoiceId);
@@ -239,6 +256,12 @@ export default function ProductDetailView(props: {
       track("viewer_opened", { ...base3d(), trigger: source === "button" ? "button" : source === "swatch" ? "swatch" : "link", color: colorName });
       setNote3d(null);
       setMode3d(true);
+    }
+    // Plan 11: a design needs a colorway in the Color row to be bought. When none is picked yet, select
+    // the one the design starts from (saved designs and drafts select theirs in applyDesign).
+    if ((source === "button" || source === "swatch") && !colorChoiceId && colorGroupId) {
+      const start = presetFor(props.model, null).choiceId;
+      if (start) d.selectOption(colorGroupId, start);
     }
     setCustomizing(true);
   }
@@ -493,7 +516,7 @@ export default function ProductDetailView(props: {
           {p.discountNames.length > 0 && <p className="mt-1 text-sm font-medium text-brand-text">{p.discountNames.join(" · ")}</p>}
 
           <div className="mt-4 md:mt-7">
-            <OptionPicker detail={d} appearance="design" colorExtra={yourDesign} />
+            <OptionPicker detail={d} appearance="design" colorExtra={yourDesign} onAdded={onAdded} />
           </div>
         </div>
       </div>
