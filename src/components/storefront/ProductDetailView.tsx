@@ -407,7 +407,9 @@ export default function ProductDetailView(props: {
     <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-5 md:px-10 md:pb-24 md:pt-8">
       <div className="md:grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-10 lg:gap-14">
         {/* Gallery: thumbnails left of the photo on md+, a row under a bounded band on phones. */}
-        <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start md:gap-6">
+        {/* Plan 12: while customizing on phones, the 3D band stays pinned under the header so the shoe
+            stays in view beside the card (the thumbnails hide). */}
+        <div className={`flex flex-col gap-3 md:flex-row-reverse md:items-start md:gap-6 ${customizing ? "max-md:sticky max-md:top-[var(--header-h,4rem)] max-md:z-20 max-md:-mx-5 max-md:bg-background max-md:px-5 max-md:pb-2" : ""}`}>
           <div className="relative flex max-h-[32vh] flex-1 items-center justify-center overflow-hidden rounded-sm bg-surface md:aspect-square md:max-h-none">
             {mode3d && props.model ? (
               <div className="aspect-square h-[32vh] max-w-full md:h-full md:w-full">
@@ -456,7 +458,7 @@ export default function ProductDetailView(props: {
               <p role="status" className="absolute left-3 right-16 top-3 rounded-sm bg-card/95 px-3 py-2 text-sm shadow-sm">{note3d}</p>
             )}
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1 md:w-[88px] md:shrink-0 md:flex-col md:gap-3 md:overflow-visible md:pb-0" role="list" aria-label="Product images">
+          <div className={`flex gap-2 overflow-x-auto pb-1 md:w-[88px] md:shrink-0 md:flex-col md:gap-3 md:overflow-visible md:pb-0 ${customizing ? "max-md:hidden" : ""}`} role="list" aria-label="Product images">
             {gallery.length > 1 &&
               gallery.map((url, i) => {
                 const thumb = imgAttrs(url, "88px");
