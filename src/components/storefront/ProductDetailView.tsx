@@ -13,9 +13,13 @@ import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
 import { captureError, track } from "../../lib/analytics";
 import { nodeColors, type ShoeModel } from "./shoe-model";
 import type { ViewerFailure } from "./ShoeViewer";
+import { designNodeColors, startColors, type PartColors } from "./customize-parts";
+import type { SwatchKind } from "./CustomizePanel";
 
 // Plan 09: the 3D viewer is its own chunk, fetched on the first 3D click.
 const ShoeViewer = lazy(() => import("./ShoeViewer"));
+// Plan 10: the Customize panel, fetched on the first Customize click.
+const CustomizePanel = lazy(() => import("./CustomizePanel"));
 export const NOTE_3D_FAILED = "3D view isn't available right now — showing photos.";
 
 export interface Perk {
@@ -48,6 +52,8 @@ function Icon({ name, size = 28 }: { name: string; size?: number }) {
       return <svg {...common}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>;
     case "cube":
       return <svg {...common}><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></svg>;
+    case "brush":
+      return <svg {...common}><path d="M14.5 4.5l5 5L10 19l-5-5z" /><path d="M5 14l-1.5 5.5L9 18" /><path d="M13 6l5 5" /></svg>;
     case "photo":
       return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 16l-5-5-8 8" /></svg>;
     case "prev":
@@ -117,7 +123,38 @@ export default function ProductDetailView(props: {
   const [mode3d, setMode3d] = useState(false);
   const [note3d, setNote3d] = useState<string | null>(null);
   const colorChoiceId = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.choiceId ?? null;
-  const colors3d = useMemo(() => (props.model ? nodeColors(props.model, colorChoiceId) : {}), [props.model, colorChoiceId]);
+  // Plan 10: Customize. `draft` is the shopper's part colors (kept when the panel closes, so reopening
+  // resumes it); `touched` is the parts they picked, so a colorway change re-bases only the others.
+  const [customizing, setCustomizing] = useState(false);
+  const [draft, setDraft] = useState<PartColors | null>(null);
+  const touched = useRef<Set<string>>(new Set());
+  const start = useMemo(() => (props.model ? startColors(props.model, colorChoiceId) : {}), [props.model, colorChoiceId]);
+  useEffect(() => {
+    setDraft((cur) => {
+      if (!cur) return cur;
+      const next = { ...cur };
+      for (const k of Object.keys(start)) if (!touched.current.has(k)) next[k] = start[k];
+      return next;
+    });
+  }, [start]);
+  const changed = !!draft && Object.keys(draft).some((k) => draft[k] !== start[k]);
+  const colors3d = useMemo(() => {
+    if (!props.model) return {};
+    return customizing && draft ? designNodeColors(props.model, draft) : nodeColors(props.model, colorChoiceId);
+  }, [props.model, colorChoiceId, customizing, draft]);
+  const openCustomize = () => {
+    if (!props.model || !mode3d) return;
+    setDraft((cur) => cur ?? { ...start });
+    setCustomizing(true);
+  };
+  const pickPart = (part: string, hex: string, _kind: SwatchKind) => {
+    touched.current.add(part);
+    setDraft((cur) => ({ ...(cur ?? start), [part]: hex }));
+  };
+  const resetDraft = () => {
+    touched.current.clear();
+    setDraft({ ...start });
+  };
   // One viewer session per open (tracking): when it opened, and whether the shopper turned or zoomed it.
   const session3d = useRef<{ openedAt: number; interacted: boolean } | null>(null);
   const colorName = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.name;
@@ -138,6 +175,7 @@ export default function ProductDetailView(props: {
   const close3D = () => {
     if (!mode3d) return;
     endSession3d();
+    setCustomizing(false);
     setMode3d(false);
   };
   const loaded3D = () => {
@@ -154,6 +192,7 @@ export default function ProductDetailView(props: {
     session3d.current = null;
     track("viewer_failed", { ...base3d(), reason });
     captureError(error, { product_slug: d.product?.slug, model_url: props.model?.url, stage: reason });
+    setCustomizing(false);
     setMode3d(false);
     setNote3d(NOTE_3D_FAILED);
   };
@@ -265,10 +304,18 @@ export default function ProductDetailView(props: {
               </>
             )}
             {mode3d ? (
-              <button type="button" onClick={close3D} aria-label="Back to photos"
-                className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold shadow-sm hover:bg-secondary">
-                <Icon name="photo" size={18} /> Photos
-              </button>
+              <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
+                <button type="button" onClick={close3D} aria-label="Back to photos"
+                  className="flex items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold shadow-sm hover:bg-secondary">
+                  <Icon name="photo" size={18} /> Photos
+                </button>
+                {!customizing && (
+                  <button type="button" onClick={openCustomize}
+                    className="flex items-center gap-2 rounded-full bg-foreground px-4 py-2 font-display text-base font-semibold text-background shadow-sm hover:bg-hover">
+                    <Icon name="brush" size={18} /> Customize
+                  </button>
+                )}
+              </div>
             ) : (
               <button type="button" disabled={!has3D} onClick={() => open3D("button")} title={has3D ? undefined : "Coming soon"} aria-label={has3D ? "View in 3D" : "3D view — coming soon"}
                 className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold shadow-sm ${has3D ? "hover:bg-secondary" : "opacity-60"}`}>
@@ -311,12 +358,28 @@ export default function ProductDetailView(props: {
                   <a href={`/category/${c.slug}`} className="text-muted-foreground no-underline hover:text-foreground">{c.name}</a>
                 </span>
               ))}
+              {customizing && (
+                <span className="contents">
+                  <span aria-hidden="true">/</span>
+                  <span className="text-muted-foreground">{p.name}</span>
+                  <span aria-hidden="true">/</span>
+                  <span aria-current="page" className="text-foreground">Customize</span>
+                </span>
+              )}
             </nav>
           )}
+          {customizing && props.model && draft && (
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-sm bg-secondary" aria-hidden="true" />}>
+              <CustomizePanel model={props.model} productName={p.name} colors={draft} changed={changed}
+                onPick={pickPart} onReset={resetDraft} onDone={() => setCustomizing(false)} />
+            </Suspense>
+          )}
+          <div hidden={customizing}>
           {props.mainCategory && <p className="hidden text-sm text-muted-foreground md:block">{props.mainCategory.name} shoe</p>}
-          {p.ribbons.length > 0 && (
+          {(p.ribbons.length > 0 || has3D) && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {p.ribbons.map((r) => <Ribbon key={r} label={r} />)}
+              {has3D && <span className="badge bg-surface text-muted-foreground">Customizable</span>}
             </div>
           )}
           <h1 className="mt-1 font-display text-[2rem] font-bold uppercase leading-[1.05] md:text-[2.75rem]">{p.name}</h1>
@@ -333,6 +396,7 @@ export default function ProductDetailView(props: {
 
           <div className="mt-4 md:mt-7">
             <OptionPicker detail={d} appearance="design" />
+          </div>
           </div>
         </div>
       </div>
