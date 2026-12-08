@@ -8,6 +8,7 @@
 import CartButton from "../components/storefront/CartButton";
 import CartDrawer from "../components/storefront/CartDrawer";
 import AccountButton from "../components/members/AccountButton";
+import PostHog from "../components/posthog.astro";
 import { fetchCategories } from "../wix/storefront/catalog";
 import type { Category } from "../wix/storefront/types";
 import "../styles/global.css";
@@ -48,6 +49,7 @@ const year = new Date().getFullYear();
     {title && !Astro.slots.has("seo-tags") && <title>{title}</title>}
     {description && <meta name="description" content={description} />}
     <slot name="seo-tags" />
+    <PostHog />
   </head>
   <body class="min-h-dvh">
     <header class="sticky top-0 z-40 border-b border-border bg-background">

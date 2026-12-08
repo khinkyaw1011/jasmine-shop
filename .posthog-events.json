@@ -1,0 +1,14 @@
+[
+  { "event_name": "product_viewed", "event_description": "A shopper opened a product detail page (top of the purchase funnel).", "file": "src/components/storefront/ProductDetailView.tsx" },
+  { "event_name": "product_added_to_cart", "event_description": "A product line was added to the cart successfully.", "file": "src/wix/storefront/cart-store.ts" },
+  { "event_name": "cart_item_quantity_updated", "event_description": "A shopper changed the quantity of a cart line.", "file": "src/wix/storefront/cart-store.ts" },
+  { "event_name": "cart_item_removed", "event_description": "A shopper removed a line from the cart (churn signal).", "file": "src/wix/storefront/cart-store.ts" },
+  { "event_name": "coupon_applied", "event_description": "A coupon code was accepted and applied to the cart.", "file": "src/wix/storefront/cart-store.ts" },
+  { "event_name": "coupon_apply_failed", "event_description": "A coupon code was rejected (unknown, expired or not applicable).", "file": "src/wix/storefront/cart-store.ts" },
+  { "event_name": "checkout_started", "event_description": "A shopper was sent from the cart to the Wix-hosted checkout.", "file": "src/wix/storefront/cart-store.ts" },
+  { "event_name": "user_logged_in", "event_description": "A member signed in successfully with the in-app form.", "file": "src/wix/members/member-store.ts" },
+  { "event_name": "user_signed_up", "event_description": "A visitor created a member account successfully.", "file": "src/wix/members/member-store.ts" },
+  { "event_name": "auth_failed", "event_description": "A sign-in, sign-up or verification attempt was refused, with the Wix error code.", "file": "src/wix/members/member-store.ts" },
+  { "event_name": "email_verification_required", "event_description": "Sign-in or sign-up paused for an email verification code.", "file": "src/wix/members/member-store.ts" },
+  { "event_name": "user_logged_out", "event_description": "A signed-in member logged out.", "file": "src/wix/members/member-store.ts" }
+]

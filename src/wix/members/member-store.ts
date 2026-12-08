@@ -13,6 +13,7 @@ import {
   type LoginResult,
 } from "./auth";
 import type { CurrentMember } from "./types";
+import { captureError, identifyMember, logEvent, resetAnalytics, track } from "../../lib/analytics";
 
 export interface MemberState {
   member: CurrentMember | null;
@@ -49,6 +50,7 @@ export function hydrateMember(member: CurrentMember | null): void {
   if (started) return;
   started = true;
   state = { member, loggedIn: member !== null, loading: false, error: null };
+  if (member) identifyMember(member);
 }
 
 export function subscribeMember(fn: (state: MemberState) => void): () => void {
@@ -74,13 +76,31 @@ export async function refreshMember(): Promise<void> {
   // hint null (ambient) → the member read IS the session check: null = anonymous.
   const member = await fetchCurrentMember();
   setState({ member, loggedIn: hint ?? member !== null, loading: false });
+  // Every page load of a signed-in member (and the landing after a login redirect) identifies.
+  if (member) identifyMember(member);
+}
+
+type AuthFlow = "login" | "signup" | "verify_email";
+
+function trackAuthResult(flow: AuthFlow, result: LoginResult): void {
+  if (result.state === "SUCCESS") {
+    // Managed Astro navigates to the Wix callback right after this, so send via beacon.
+    track(flow === "signup" ? "user_signed_up" : "user_logged_in", { method: "email", flow }, true);
+  } else if (result.state === "EMAIL_VERIFICATION_REQUIRED") {
+    track("email_verification_required", { flow });
+  } else {
+    track("auth_failed", { flow, state: result.state, error_code: result.errorCode });
+    logEvent("warn", "member auth attempt failed", { flow, state: result.state, error_code: result.errorCode });
+  }
 }
 
 async function runLogin(
+  flow: AuthFlow,
   action: () => Promise<LoginResult>,
 ): Promise<LoginResult> {
   try {
     const result = await action();
+    trackAuthResult(flow, result);
     // Managed Astro: the session is written by the callback the browser is about to visit; navigate
     // and do nothing else here (the page unloads). Manual: the tokens are already in place — re-read.
     if (result.state === "SUCCESS" && result.redirectUrl) {
@@ -95,6 +115,7 @@ async function runLogin(
     return result;
   } catch (e) {
     setState({ error: e instanceof Error ? e.message : String(e) });
+    captureError(e, { source: "auth", flow });
     throw e;
   }
 }
@@ -104,7 +125,7 @@ async function runLogin(
  * callback's destination; the caller navigates itself otherwise).
  */
 export function login(email: string, password: string, options?: LoginOptions): Promise<LoginResult> {
-  return runLogin(() => loginMember(email, password, options));
+  return runLogin("login", () => loginMember(email, password, options));
 }
 
 /** Submit the branded in-app sign-up form (names only where PROFILE_ON_SIGNUP is true). */
@@ -114,16 +135,21 @@ export function register(
   profile?: { firstName?: string; lastName?: string },
   options?: LoginOptions,
 ): Promise<LoginResult> {
-  return runLogin(() => registerMember(email, password, profile, options));
+  return runLogin("signup", () => registerMember(email, password, profile, options));
 }
 
 /** Finish an email-verification branch from the same in-app form. */
 export function verifyEmail(code: string): Promise<LoginResult> {
-  return runLogin(() => verifyMemberEmail(code));
+  return runLogin("verify_email", () => verifyMemberEmail(code));
 }
 
 /** Log out (navigates away); local state resets for the instant before the redirect lands. */
 export async function logout(returnTo?: string): Promise<void> {
+  // Only a real transition out of a signed-in session resets PostHog's identity.
+  if (state.loggedIn) {
+    track("user_logged_out", undefined, true);
+    resetAnalytics();
+  }
   setState({ member: null, loggedIn: false });
   try {
     await logoutMember(returnTo);

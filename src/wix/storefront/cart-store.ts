@@ -14,6 +14,7 @@ import {
   checkoutUrl,
   type AddToCartExtras,
 } from "./cart";
+import { captureError, logEvent, track } from "../../lib/analytics";
 
 export interface CartState {
   cart: Cart | null;
@@ -85,6 +86,13 @@ export async function addLine(
   setState({ pendingProductId: productId });
   try {
     await run(() => apiAdd(productId, variantId, quantity, extras));
+    track("product_added_to_cart", {
+      product_id: productId,
+      variant_id: variantId ?? undefined,
+      quantity,
+      cart_item_count: state.cart?.itemCount,
+      currency: state.cart?.currency,
+    });
   } finally {
     setState({ pendingProductId: null });
     // Open either way. On success this shows the new line; on refusal it's the only thing that
@@ -96,16 +104,30 @@ export async function addLine(
 
 export async function updateLineQuantity(lineItemId: string, quantity: number): Promise<void> {
   await run(() => apiUpdate(lineItemId, quantity));
+  track("cart_item_quantity_updated", { line_item_id: lineItemId, quantity, cart_item_count: state.cart?.itemCount });
 }
 
 export async function removeCartLine(lineItemId: string): Promise<void> {
+  const line = state.cart?.lines.find((l) => l.lineItemId === lineItemId);
   await run(() => apiRemove(lineItemId));
+  track("cart_item_removed", {
+    line_item_id: lineItemId,
+    product_name: line?.productName,
+    quantity: line?.quantity,
+    cart_item_count: state.cart?.itemCount ?? 0,
+  });
 }
 
 /** Apply a coupon code; rejects (and sets .error with buyer copy) when the code is unknown, expired, or doesn't apply. */
 export async function applyCartCoupon(code: string): Promise<void> {
   if (!code.trim()) return;
-  await run(() => apiApplyCoupon(code));
+  try {
+    await run(() => apiApplyCoupon(code));
+  } catch (e) {
+    track("coupon_apply_failed", { coupon_code: code.trim(), reason: e instanceof Error ? e.message : String(e) });
+    throw e;
+  }
+  track("coupon_applied", { coupon_code: code.trim(), discount: state.cart?.discount, subtotal: state.cart?.subtotal });
 }
 
 export async function removeCartCoupon(): Promise<void> {
@@ -123,9 +145,28 @@ export async function goToCheckout(): Promise<void> {
   setState({ busy: true, error: null });
   try {
     const url = await checkoutUrl();
+    const cart = state.cart;
+    track(
+      "checkout_started",
+      {
+        item_count: cart?.itemCount ?? 0,
+        line_count: cart?.lines.length ?? 0,
+        subtotal: cart?.subtotal,
+        total: cart?.total,
+        currency: cart?.currency,
+        has_coupon: Boolean(cart?.coupon),
+      },
+      true,
+    );
+    logEvent("info", "checkout started", {
+      item_count: cart?.itemCount ?? 0,
+      has_coupon: Boolean(cart?.coupon),
+    });
     window.location.href = url;
   } catch (e) {
     setState({ busy: false, error: e instanceof Error ? e.message : String(e) });
+    captureError(e, { source: "checkout" });
+    logEvent("error", "checkout url request failed", { item_count: state.cart?.itemCount ?? 0 });
     throw e;
   }
 }

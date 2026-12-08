@@ -4,6 +4,7 @@ import OptionPicker from "./OptionPicker";
 import { Ribbon } from "./ProductCard";
 import { imgAttrs } from "../../wix/media";
 import type { ProductDetail } from "../../wix/storefront/types";
+import { track } from "../../lib/analytics";
 
 export default function ProductDetailView(props: { initial?: ProductDetail | null; slug?: string }) {
   // Hooks first, branches after.
@@ -11,6 +12,12 @@ export default function ProductDetailView(props: { initial?: ProductDetail | nul
   const [picked, setPicked] = useState<string | null>(null);
   // A color pick swaps the photo: a new selection image wins over a thumbnail clicked earlier.
   useEffect(() => setPicked(null), [d.imageUrl]);
+  // Top of the purchase funnel: once per product shown (not per variant pick).
+  const viewedId = d.product?.id;
+  useEffect(() => {
+    if (!viewedId || !d.product) return;
+    track("product_viewed", { product_id: viewedId, product_slug: d.product.slug, product_name: d.product.name, price: d.product.price });
+  }, [viewedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (d.notFound) {
     return (
