@@ -2,6 +2,8 @@
 
 Status: done (signed-in checks pending)
 
+> Superseded in part by plan 12: the panel is now a card under Color with zone chips, one 17-swatch grid and a self-describing design code.
+
 Request: "When a shoe is shown in 3D on the product page, add a Customize option there where shoppers change the color of each part the model has, starting from the color they picked. Signed in shoppers can save the design to their account and open it again later. Use our design system, since there is no design for this panel."
 
 Design: no panel design exists, so it's built from the design system sheet (`prompt-assets/wix-design-system.png`) and the site's tokens and classes (`global.css`):

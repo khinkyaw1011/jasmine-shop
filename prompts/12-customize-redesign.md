@@ -1,6 +1,6 @@
 # 12 · Customize redesign to match the screenshot
 
-Status: approved
+Status: done
 
 Request: "i hav't customize color" with a screenshot of the old site's Customize. You chose "Match the screenshot". Plan 11 is paused at step 1 until this is done.
 
@@ -40,8 +40,8 @@ Customize looks and works like the screenshot. Since plan 10, the panel replaced
 
 1. [x] **Model**: zones, the 17-color palette, and code encode/decode in `customize-parts.ts` (plus stored designs). (check: a node script over the 12 models round-trips codes.) Commit.
 2. [x] **Card and swatch**: the new Customize card under Color, the Your design swatch in the color row, and the buy column kept. (check: `npm run check`, `npm run build`.) Commit.
-3. [ ] **Verify** on the preview at 1440px and 390px against the screenshot: chips, swatches, live code, Reset, close, the Your design swatch opening 3D, the signed-out save round trip, and the events.
-4. [ ] **Close out**: Result, Status done, readme. Update plan 11's design code decisions (deterministic code, no save needed), then resume plan 11.
+3. [x] **Verify** on the preview at 1440px and 390px against the screenshot: chips, swatches, live code, Reset, close, the Your design swatch opening 3D, the signed-out save round trip, and the events.
+4. [x] **Close out**: Result, Status done, readme. Update plan 11's design code decisions (deterministic code, no save needed), then resume plan 11.
 
 ## Files
 
@@ -61,4 +61,20 @@ Customize looks and works like the screenshot. Since plan 10, the panel replaced
 
 ## Result
 
-_To be filled in at close-out._
+Done on 2026-12-08. Verified in Chrome on the local dev server (`npm run dev`), with the same code as the preview build. `npm run check` and `npm run build` pass.
+
+- **Your design swatch**: the third swatch in the Color row opens 3D and the Customize card in one click. The legend reads "Color: Your design (JS1-04A0)", and the swatch shows the design's colors as a pie.
+- **The card** sits under Color, with the buy column (Size, Add to Cart) still visible:
+  - chips for the zones the shoe has (Court 1 Retro: Upper, Sole, Laces, Accent; 2 to 4 per shoe);
+  - 17 swatches (Original first);
+  - the live design code with Reset;
+  - Sign in to save.
+  - Picking Laces → Blue and Sole → Black recolored the 3D shoe and gave `JS1-04A0`.
+  - Switching to the Black / Sail colorway kept the picks (`JS2-04A0`). Reset and the close X work.
+- **Codes**: on all 12 shoes, 720 random designs round-trip through the code with the same colors. The longest code is 8 characters.
+- **Phones**: at 390px the 3D band stays pinned under the header while customizing (the thumbnails hide), so the shoe stays in view beside the swatches. No overflow.
+- **Signed out**: Sign in to save keeps the design across sign-in (`JS2-0060` came back, with its colorway selected).
+- **Saving**: `SavedDesigns` gained a `designCode` field (script, "Add a Field to Existing Collection"). Signed-in save is still untested (no member account).
+- **Events**: `customize_opened {source: swatch}`, `viewer_opened {trigger: swatch}`, and `part_color_changed {part: laces, swatch: palette}`.
+- Lesson: a code that describes the design by itself needs no database lookup. Anyone can buy a design without saving it, and the owner can read any order.
+- One-pass prompt: "On the product page, add a Your design swatch after the colors that opens 3D with a Customize card under Color: zone chips, 17 swatches (Original first), a live design code that encodes the design, Reset, and Sign in to save."

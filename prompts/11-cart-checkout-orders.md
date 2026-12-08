@@ -47,11 +47,10 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
   - `GET /api/my-orders`: a signed-in member only (401 otherwise). Search Orders is filtered by `buyerInfo.memberId` = the caller's member id, newest first, up to 20.
   - `GET /api/order?id=`: a valid GUID only. It returns the order if `buyerInfo.memberId` is the signed-in caller's. For a guest, it returns a reduced summary (number, lines, total) only within 2 hours of the order's creation. The order id is a random GUID that only the shopper's own redirect carries.
   - Both return a trimmed DTO: number, date, payment and fulfillment status, lines (name, photo, color, size, quantity, price, design code), and totals. No email or address.
-- Decision: **design codes**: a saved design gets a short unique code at save: `JS-` + 6 characters, no look-alike letters, fitting the field's 20-character limit. It's stored in a new `designCode` field on `SavedDesigns`. The Wix item id (36 characters) is too long for the field.
-  - In Customize, **"Add design to cart"** saves the design (or updates it), closes the panel and returns to the buy column. It then shows "Your design: <name> · JS-7K3QX2" with its swatches and a Remove link.
-  - The shopper picks a size, and **Add to Cart** sends the code in the product's Design code field (`setModifier`).
-  - Signed out: the button reads "Sign in to add your design", using plan 10's draft round trip.
-  - The cart line shows "Custom design JS-7K3QX2" with its swatches.
+- Decision: **design codes** (updated by plan 12): the code describes the design by itself (`JS1-04A0`: colorway 1, then one character per zone), so no save is needed and it fits the field's 20 characters.
+  - While Customize is open and the design differs from the colorway, **Add to Cart** sends the code in the product's Design code field (`setModifier`). This works signed in or out.
+  - The cart line, the thank-you page and My orders decode the code into its swatches ("Custom design JS1-04A0").
+  - `SavedDesigns` stores the code too (field added in plan 12).
 - Decision: **the Design code field on the products**: plan 04 put an optional "Design code" text field (20 characters) on the 12 catalog shoes. These are exactly the 12 with 3D models, the only ones that can be customized. With the wix-manage Stores recipe, I read each product's modifiers and add the field to any of the 12 missing it (all 12 have it today, per the live product pages).
   - The 9 older shoes have no 3D model, so they get no field.
   - The manual text box on the product page is hidden, and the code is filled only by Customize (your choice).
@@ -83,10 +82,10 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 ## Steps
 
 1. [x] **Design code field**: wix-manage read of the 12 products' modifiers; add the field where missing. (check: all 12 have "Design code", 20 characters.) Commit the script.
-2. [ ] **Design codes on designs**: `designCode` on `SavedDesigns` (schema script), generated at save. (check: `npm run check`; GET collection shows the field.) Commit.
+2. [x] **Design codes on designs** (done in plan 12): `designCode` on `SavedDesigns` (schema script), generated at save. (check: `npm run check`; GET collection shows the field.) Commit.
 3. [ ] **Cart page**: `/cart` from the design on `useCart`. The bag icon links to `/cart`, and the drawer gets "View cart". (check: `npm run check`, `npm run build`.) Commit.
 4. [ ] **Checkout and thank-you**: the redirect callbacks, `/api/order`, and `/thank-you`. (check: `npm run check`; the redirect URL carries the thank-you and cart URLs.) Commit.
-5. [ ] **Custom design to cart**: "Add design to cart", the buy column's design chip, `setModifier`, the cart line label, and the hidden manual field. (check: `npm run check`.) Commit.
+5. [ ] **Custom design to cart**: Add to Cart carries the code while customizing (`setModifier`), the cart line label with swatches, and the hidden manual field. (check: `npm run check`.) Commit.
 6. [ ] **Past orders**: `/api/my-orders` and `MyOrders` on My account. (check: `npm run check`; 401 when signed out.) Commit.
 7. [ ] **Paid-order event**: scaffold with `npm run generate`, then the handler that posts `order_paid` to PostHog. (check: `npm run check`, `npm run build`.) Commit.
 8. [ ] **Tracking**: browser events and `.posthog-events.json`. Commit.
