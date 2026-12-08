@@ -9,13 +9,21 @@
 // across a grid row whether or not a neighbour carries swatches or a struck price. Never overlay
 // it on the image, never wrap it in a narrower positioned box.
 //   <QuickAdd product={p} />   Wire as-is; style via the tokens.
+//
+// Jasmine (plan 05): `appearance="icon"` is the design's black bag button on the photo, for the
+// home tiles. Same three paths. The caller mounts it in an overlay box over the photo — positioned,
+// photo-sized, OUTSIDE the tile's link — so the bag sits at the photo's bottom-right and the picker
+// opens over the photo at the tile's width. A deliberate departure from "never overlay", approved
+// by the owner; the default appearance is the kit's own.
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "../../hooks/storefront/useCart";
 import { useProductDetail } from "../../hooks/storefront/useProductDetail";
 import type { ProductSummary } from "../../wix/storefront/types";
 import OptionPicker from "./OptionPicker";
 
-export default function QuickAdd({ product }: { product: ProductSummary }) {
+export type QuickAddAppearance = "button" | "icon";
+
+export default function QuickAdd({ product, appearance = "button" }: { product: ProductSummary; appearance?: QuickAddAppearance }) {
   return (
     // A tile is often one big <a>. A click inside the buy control must never become a navigation
     // to the product page — this boundary cancels the link's default for everything below it
@@ -27,7 +35,7 @@ export default function QuickAdd({ product }: { product: ProductSummary }) {
         e.stopPropagation();
       }}
     >
-      <QuickAddControl product={product} />
+      {appearance === "icon" ? <QuickAddIcon product={product} /> : <QuickAddControl product={product} />}
     </div>
   );
 }
@@ -79,6 +87,56 @@ function QuickAddControl({ product }: { product: ProductSummary }) {
       </button>
       {open && <QuickAddPicker product={product} onClose={() => setOpen(false)} />}
     </div>
+  );
+}
+
+function BagIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 8h14l-1 12H6L5 8z" />
+      <path d="M9 8V6.5a3 3 0 016 0V8" />
+    </svg>
+  );
+}
+
+const iconControl = "pointer-events-auto absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-sm bg-foreground text-background shadow-sm transition-colors hover:bg-hover disabled:opacity-60";
+
+/** The icon appearance: the same decisions as QuickAddControl, drawn as the design's bag button. */
+function QuickAddIcon({ product }: { product: ProductSummary }) {
+  const { addToCart, pendingProductId } = useCart();
+  const adding = pendingProductId === product.id;
+  const [open, setOpen] = useState(false);
+  const href = `/products/${encodeURIComponent(product.slug)}`;
+
+  if (product.availability === "OUT_OF_STOCK" && !product.preorder) {
+    return <span className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-sm bg-card px-2 py-1 text-xs text-muted-foreground">Out of stock</span>;
+  }
+  if (product.hasSubscriptions) {
+    return <a href={href} aria-label={`Choose a plan for ${product.name}`} className={iconControl}><BagIcon /></a>;
+  }
+  if (product.quickAddable) {
+    return (
+      <button
+        type="button"
+        disabled={adding}
+        aria-busy={adding}
+        aria-label={`${product.preorder ? "Pre-order" : "Add"} ${product.name} ${product.preorder ? "" : "to cart"}`.trim()}
+        // A refusal is recorded on the cart and shown in the drawer, which opens either way.
+        onClick={() => addToCart(product.id, product.minPriceVariantId, 1).catch(() => {})}
+        className={iconControl}
+      >
+        <BagIcon />
+      </button>
+    );
+  }
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-label={`Choose options for ${product.name}`} aria-haspopup="dialog" className={iconControl}>
+        <BagIcon />
+      </button>
+      {/* A sibling of the button, so it anchors to the caller's photo-sized overlay box. */}
+      {open && <div className="pointer-events-auto"><QuickAddPicker product={product} onClose={() => setOpen(false)} /></div>}
+    </>
   );
 }
 
