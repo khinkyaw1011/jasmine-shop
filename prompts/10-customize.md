@@ -72,7 +72,7 @@ A signed-in shopper can name and **save** the design to their account. Their sav
 3. [x] **Panel**: `CustomizePanel.tsx` with part rows and swatches, Reset, Done and the custom color, driving the viewer's colors live. (check: `npm run check`, `npm run build`; the panel is in the lazy 3D chunk.) Commit.
 4. [x] **Save and sign in**: name field, Save, Save as new, the signed-out draft and `returnTo`. (check: `npm run check`.) Commit.
 5. [x] **Open again**: "My designs" on My account, `?design=<id>` and `?customize=1` on the product page, Delete. (check: `npm run check`.) Commit.
-6. [ ] **Tracking**: the 6 events, `captureError`, and `.posthog-events.json`. Commit.
+6. [x] **Tracking**: the 6 events, `captureError`, and `.posthog-events.json`. Commit.
 7. [ ] **Verify on the preview** (Playwright, Chrome with WebGL, a test member account you sign in with):
    - recolor two parts and see it in the screenshot;
    - Reset;

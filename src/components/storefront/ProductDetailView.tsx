@@ -146,10 +146,17 @@ export default function ProductDetailView(props: {
   }, [props.model, colorChoiceId, customizing, draft]);
   const openCustomize = () => {
     if (!props.model || !mode3d) return;
+    track("customize_opened", { product_id: d.product?.id, product_slug: d.product?.slug, source: "button" });
     setDraft((cur) => cur ?? { ...start });
     setCustomizing(true);
   };
-  const pickPart = (part: string, hex: string, _kind: SwatchKind) => {
+  // The browser's color picker fires on every drag step: send part_color_changed once it settles.
+  const customTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pickPart = (part: string, hex: string, kind: SwatchKind) => {
+    const send = () => track("part_color_changed", { product_id: d.product?.id, product_slug: d.product?.slug, part, swatch: kind });
+    if (customTimer.current) clearTimeout(customTimer.current);
+    if (kind === "custom") customTimer.current = setTimeout(send, 800);
+    else send();
     touched.current.add(part);
     setDraft((cur) => ({ ...(cur ?? start), [part]: hex }));
   };
@@ -175,10 +182,12 @@ export default function ProductDetailView(props: {
     try {
       const m = await import("../../lib/saved-designs");
       const id = await m.saveDesign(input, asNew ? null : savedId);
+      track("design_saved", { product_id: d.product.id, product_slug: d.product.slug, parts_changed: Object.keys(draft).filter((k) => draft[k] !== start[k]).length, is_update: !asNew && !!savedId });
       setSavedId(id);
       if (!designTitle.trim()) setDesignTitle(`${d.product.name} design`);
       setSaveStatus("saved");
     } catch (e) {
+      captureError(e, { stage: "design_save", product_slug: d.product.slug });
       setSaveStatus("error");
     }
   };
@@ -186,6 +195,7 @@ export default function ProductDetailView(props: {
     if (!d.product || !draft) return;
     const m = await import("../../lib/saved-designs");
     m.stashDraft({ slug: d.product.slug, title: designTitle, colors: draft, savedId });
+    track("customize_sign_in_prompted", { product_id: d.product.id, product_slug: d.product.slug }, true);
     window.location.assign(`/login?returnTo=${encodeURIComponent(`/products/${d.product.slug}?customize=1`)}`);
   };
   // Back from sign-in (?customize=1): reopen 3D + Customize with the stashed draft.
@@ -214,12 +224,14 @@ export default function ProductDetailView(props: {
             setDraft({ ...start, ...colors });
             setDesignTitle(saved.title);
             setSavedId(saved.id);
+            track("design_opened", { product_id: d.product!.id, product_slug: d.product!.slug, dropped_parts: dropped });
             if (dropped) setCustomizeNote("Some parts of this design no longer exist on the shoe, so they use the picked color.");
           }
         } catch (e) {
+          captureError(e, { stage: "design_open", product_slug: d.product!.slug });
           setCustomizeNote("Your saved design couldn't be opened. Try again from My designs.");
         }
-        openFromLink();
+        openFromLink("saved_design");
         clearParams();
       });
       return;
@@ -232,7 +244,7 @@ export default function ProductDetailView(props: {
         setDesignTitle(stash.title);
         setSavedId(stash.savedId);
       }
-      openFromLink();
+      openFromLink("draft");
       clearParams();
     });
   }, [d.product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -248,8 +260,9 @@ export default function ProductDetailView(props: {
     setMode3d(true);
   };
   /** A link (?customize / ?design) opens 3D with Customize already open. */
-  const openFromLink = () => {
+  const openFromLink = (source: "saved_design" | "draft") => {
     if (!props.model) return;
+    track("customize_opened", { product_id: d.product?.id, product_slug: d.product?.slug, source });
     session3d.current = { openedAt: performance.now(), interacted: false };
     track("viewer_opened", { ...base3d(), trigger: "link", color: colorName });
     setNote3d(null);

@@ -20,5 +20,11 @@
   { "event_name": "viewer_interacted", "event_description": "The shopper turned or zoomed the 3D shoe (once per open).", "file": "src/components/storefront/ProductDetailView.tsx" },
   { "event_name": "viewer_color_changed", "event_description": "The shopper picked another color while the 3D view was open.", "file": "src/components/storefront/ProductDetailView.tsx" },
   { "event_name": "viewer_closed", "event_description": "The 3D view was closed (Photos, a photo thumbnail, or leaving the page), with time open and whether it was turned.", "file": "src/components/storefront/ProductDetailView.tsx" },
-  { "event_name": "viewer_failed", "event_description": "The 3D view could not show (no WebGL, load error, timeout, render error) and fell back to the photos; the error goes to error tracking.", "file": "src/components/storefront/ProductDetailView.tsx" }
+  { "event_name": "viewer_failed", "event_description": "The 3D view could not show (no WebGL, load error, timeout, render error) and fell back to the photos; the error goes to error tracking.", "file": "src/components/storefront/ProductDetailView.tsx" },
+  { "event_name": "customize_opened", "event_description": "A shopper opened Customize on the 3D shoe: by the button, from a saved design (My designs), or back from sign-in with a draft.", "file": "src/components/storefront/ProductDetailView.tsx" },
+  { "event_name": "part_color_changed", "event_description": "A shopper picked a color for one part in Customize, with the part label and swatch kind (own, palette, custom).", "file": "src/components/storefront/ProductDetailView.tsx" },
+  { "event_name": "design_saved", "event_description": "A signed-in shopper saved a Customize design, with how many parts differ from the colorway and whether it updated an existing design.", "file": "src/components/storefront/ProductDetailView.tsx" },
+  { "event_name": "design_opened", "event_description": "A shopper opened a saved design from My designs on its product page.", "file": "src/components/storefront/ProductDetailView.tsx" },
+  { "event_name": "design_deleted", "event_description": "A shopper deleted a saved design on My account.", "file": "src/components/members/MyDesigns.tsx" },
+  { "event_name": "customize_sign_in_prompted", "event_description": "A signed-out shopper pressed Save in Customize and was sent to sign in (the draft is kept).", "file": "src/components/storefront/ProductDetailView.tsx" }
 ]
