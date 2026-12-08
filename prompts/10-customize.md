@@ -67,7 +67,7 @@ A signed-in shopper can name and **save** the design to their account. Their sav
 
 ## Steps
 
-1. [ ] **Collection**: `scripts/seed/saved-designs.mjs` creates `SavedDesigns` with the permissions above. (check: GET the collection: fields and permissions as planned.) Commit.
+1. [x] **Collection**: `scripts/seed/saved-designs.mjs` creates `SavedDesigns` with the permissions above. (check: GET the collection: fields and permissions as planned.) Commit.
 2. [ ] **Parts model**: a pure helper that turns a `ShoeModel` into part controls (merged labels → nodes, start colors from a preset) and a design into node colors. (check: `npm run check`; a node script over the 12 rows prints 3–7 parts each.) Commit.
 3. [ ] **Panel**: `CustomizePanel.tsx` with part rows and swatches, Reset, Done and the custom color, driving the viewer's colors live. (check: `npm run check`, `npm run build`; the panel is in the lazy 3D chunk.) Commit.
 4. [ ] **Save and sign in**: name field, Save, Save as new, the signed-out draft and `returnTo`. (check: `npm run check`.) Commit.
