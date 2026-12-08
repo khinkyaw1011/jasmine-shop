@@ -7,3 +7,4 @@
 | 03 | [Sign in and create account](03-sign-in.md) | approved |
 | 04 | [Data map and the Jasmine catalog on the store](04-store-data-and-catalog.md) | done |
 | 05 | [Home page on real Wix data, matched to the design, with click tracking](05-home-real-data.md) | done |
+| 06 | [Explore page from the design, with shareable filters and filter tracking](06-explore-page.md) | approved |
