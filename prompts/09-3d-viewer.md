@@ -1,6 +1,6 @@
 # 09 · 3D view on the product page (React Three Fiber), with viewer tracking and error reporting
 
-Status: approved
+Status: done
 
 Request: "Turn on the 3D view on the product page, using the attached design. The 3D button and the 3D View thumbnail should open a React Three Fiber viewer that loads the shoe's model from Wix in the color the shopper picked, and show the photos if 3D can't load. Track viewer use with the PostHog instrument product analytics skill and report 3D errors with the instrument error tracking skill."
 
@@ -68,7 +68,7 @@ On a product page, the 3D button and the 3D thumbnail (disabled since plan 07) n
 3. [x] **Viewer**: `src/components/storefront/ShoeViewer.tsx` (lazy) with loading, framing, recolor, controls and the fallback paths. (check: `npm run check`, `npm run build`; the viewer chunk is separate from the product page chunk.) Commit.
 4. [x] **Wire-up**: the 3D button and thumbnail open it, Photos and a thumbnail close it, and the picked color syncs live. (check: `npm run check`.) Commit.
 5. [x] **Tracking and errors**: the 6 events, `captureError`, and `.posthog-events.json`. (check: `npm run check`.) Commit.
-6. [ ] **Verify on the preview** (Playwright, Chrome with WebGL):
+6. [x] **Verify on the preview** (Playwright, Chrome with WebGL):
    - open by the button and by the thumbnail;
    - the shoe renders, compared with the photo in screenshots of both colorways;
    - picking the other color recolors it;
@@ -78,7 +78,7 @@ On a product page, the 3D button and the 3D thumbnail (disabled since plan 07) n
    - the event payloads and PostHog statuses;
    - no 3D chunk is requested before the click;
    - screenshots at 1440px and 390px.
-7. [ ] **Close out**: Result, Status done, readme.
+7. [x] **Close out**: Result, Status done, readme.
 
 ## Files
 
@@ -107,4 +107,13 @@ On a product page, the 3D button and the 3D thumbnail (disabled since plan 07) n
 
 ## Result
 
-_To be filled in at close-out._
+Done on 2026-12-08.
+
+- **The 3D view works** on the 12 shoes with a `ProductModels` row. The 3D button and the 3D thumbnail open a React Three Fiber viewer in the photo box. The 9 older shoes keep the controls disabled with "Coming soon".
+  - While it's open, the arrows and the full-screen button hide, and the 3D thumbnail shows as selected. **Photos** or a photo thumbnail return to the gallery.
+- **Color**: it opens in the picked colorway, or the model's own when none is picked, and recolors live on a color pick without reloading. Checked on Circuit Trainer: Cloud White and Coral Glow match their photos.
+- **Code split**: `ShoeViewer` is its own chunk (924 KB before compression). It's requested only after the first 3D click, and no three.js code is in the page chunks.
+- **Fallback**: with the model request blocked, the box goes back to the photos with "3D view isn't available right now — showing photos.", and `viewer_failed {reason: load_error}` and a `$exception` are sent (with `stage`, `product_slug` and `model_url`).
+- **Tracking**: `viewer_opened` (`trigger` button or thumbnail), `viewer_loaded` (948 ms first load in software WebGL, 91 ms cached), `viewer_interacted` (once), `viewer_color_changed`, `viewer_closed` (`duration_ms`, `interacted`; a beacon on leaving the page) and `viewer_failed`. Every PostHog POST returned 200, with no page errors.
+- **Phones**: at 390px the viewer keeps the 32vh band, and Add to Cart starts at y=781 of 844 with no overflow.
+- Lesson: headless Chrome renders WebGL with `--use-angle=swiftshader --enable-unsafe-swiftshader`, which makes the 3D view testable in Playwright.
