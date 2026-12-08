@@ -12,4 +12,5 @@
 | 08 | [3D models in Wix Media and the ProductModels CMS collection](08-3d-models.md) | done |
 | 09 | [3D view on the product page, with viewer tracking and error reporting](09-3d-viewer.md) | done |
 | 10 | [Customize: recolor each part in 3D, and save designs to the account](10-customize.md) | done (signed-in checks pending) |
-| 11 | [Cart page, Wix checkout with thank-you page, custom designs in the cart, past orders, paid orders in PostHog](11-cart-checkout-orders.md) | approved |
+| 11 | [Cart page, Wix checkout with thank-you page, custom designs in the cart, past orders, paid orders in PostHog](11-cart-checkout-orders.md) | approved (paused at step 1 for plan 12) |
+| 12 | [Customize redesign to match the screenshot](12-customize-redesign.md) | approved |
