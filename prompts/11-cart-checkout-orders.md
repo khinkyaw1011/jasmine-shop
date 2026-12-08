@@ -43,10 +43,10 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 - Decision: **the thank-you page**: the kit's checkout redirect gets `thankYouPageUrl: <origin>/thank-you`, and `postFlowUrl` becomes `<origin>/cart` (abandoned or interrupted checkouts go back to the cart). Wix adds `?orderId=` to the thank-you URL (Create Redirect Session docs).
   - The page reads the order through a small server endpoint (next decision) and shows: the order number, the lines (with design code when there is one), the total, and "A confirmation email is on its way".
   - It refreshes the cart, and sends `order_completed` from the browser with the order id. This joins the shopper's PostHog session to the server's `order_paid`.
-- Decision: **orders are read on the server**: Wix's Search Orders needs the owner-level "Read Orders" permission, so a visitor or member can't call it. Following the kit's `CUSTOM_OPERATIONS.md`, two narrow `src/pages/api/` endpoints read the caller's identity on the server first, then elevate one call with `auth.elevate()`:
-  - `GET /api/my-orders`: a signed-in member only (401 otherwise). Search Orders is filtered by `buyerInfo.memberId` = the caller's member id, newest first, up to 20.
-  - `GET /api/order?id=`: a valid GUID only. It returns the order if `buyerInfo.memberId` is the signed-in caller's. For a guest, it returns a reduced summary (number, lines, total) only within 2 hours of the order's creation. The order id is a random GUID that only the shopper's own redirect carries.
-  - Both return a trimmed DTO: number, date, payment and fulfillment status, lines (name, photo, color, size, quantity, price, design code), and totals. No email or address.
+- Decision: **reading orders** (updated while building):
+  - **The thank-you page** reads its order with the shopper's own identity. Wix's Get Order returns an order to a member or visitor only if they placed it, so no server endpoint or elevation is needed, and nobody else can read it. This replaces the planned `/api/order` and its 2-hour guest window. If the read fails (another browser), the page still thanks them, without details.
+  - **My orders**: Search Orders needs the owner-level "Read Orders" permission, so a member can't call it. Following the kit's `CUSTOM_OPERATIONS.md`, `GET /api/my-orders` reads the caller's member session on the server first (401 otherwise), then elevates one Search Orders call filtered by `buyerInfo.memberId` = that member, newest first, up to 20. It drops any order that isn't theirs.
+  - Both use one trimmed DTO (`src/lib/orders-core.ts`): number, date, payment and fulfillment status, lines (name, photo, details, quantity, price, design code), and totals. No email or address.
 - Decision: **design codes** (updated by plan 12): the code describes the design by itself (`JS1-04A0`: colorway 1, then one character per zone), so no save is needed and it fits the field's 20 characters.
   - While Customize is open and the design differs from the colorway, **Add to Cart** sends the code in the product's Design code field (`setModifier`). This works signed in or out.
   - The cart line, the thank-you page and My orders decode the code into its swatches ("Custom design JS1-04A0").
@@ -84,7 +84,7 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 1. [x] **Design code field**: wix-manage read of the 12 products' modifiers; add the field where missing. (check: all 12 have "Design code", 20 characters.) Commit the script.
 2. [x] **Design codes on designs** (done in plan 12): `designCode` on `SavedDesigns` (schema script), generated at save. (check: `npm run check`; GET collection shows the field.) Commit.
 3. [x] **Cart page**: `/cart` from the design on `useCart`. The bag icon links to `/cart`, and the drawer gets "View cart". (check: `npm run check`, `npm run build`.) Commit.
-4. [ ] **Checkout and thank-you**: the redirect callbacks, `/api/order`, and `/thank-you`. (check: `npm run check`; the redirect URL carries the thank-you and cart URLs.) Commit.
+4. [x] **Checkout and thank-you**: the redirect callbacks and `/thank-you` (reads the order as the shopper). (check: `npm run check`; the redirect URL carries the thank-you and cart URLs.) Commit.
 5. [ ] **Custom design to cart**: Add to Cart carries the code while customizing (`setModifier`), the cart line label with swatches, and the hidden manual field. (check: `npm run check`.) Commit.
 6. [ ] **Past orders**: `/api/my-orders` and `MyOrders` on My account. (check: `npm run check`; 401 when signed out.) Commit.
 7. [ ] **Paid-order event**: scaffold with `npm run generate`, then the handler that posts `order_paid` to PostHog. (check: `npm run check`, `npm run build`.) Commit.
@@ -100,7 +100,7 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 - Create:
   - `src/pages/cart.astro`, `src/components/storefront/CartView.tsx`;
   - `src/pages/thank-you.astro`, `src/components/storefront/ThankYou.tsx`;
-  - `src/pages/api/order.ts`, `src/pages/api/my-orders.ts`, `src/lib/orders-core.ts` (the trimmed DTO);
+  - `src/pages/api/my-orders.ts`, `src/lib/orders-core.ts` (the trimmed DTO), `src/wix/storefront/orders.ts` (Get Order as the shopper);
   - `src/components/members/MyOrders.tsx`;
   - the event extension (folder from `npm run generate`), `scripts/seed/design-code-field.mjs`.
 - Change:

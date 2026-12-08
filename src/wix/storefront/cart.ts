@@ -11,6 +11,8 @@
 // docs: https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/purchase-flow/cart-v2/add-line-items-to-current-cart.md
 // docs: https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/purchase-flow/cart-v2/update-line-items.md
 // docs: https://dev.wix.com/docs/api-reference/business-management/headless/redirects/create-redirect-session.md
+// Jasmine (plan 11) local changes: checkoutUrl() returns to /cart and /thank-you; fillLineImages
+// also fills each line's productSlug.
 import { currentCartV2 } from "@wix/ecom";
 import { redirects as redirectsModule } from "@wix/redirects";
 import { productsV3 } from "@wix/stores";
@@ -183,7 +185,9 @@ export async function checkoutUrl(): Promise<string> {
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const session = await redirects.createRedirectSession({
     ecomCheckout: { checkoutId: rawId(raw) },
-    callbacks: { postFlowUrl: origin ? `${origin}/` : undefined, thankYouPageUrl: origin ? `${origin}/` : undefined },
+    // Jasmine (plan 11): a deliberate change to kit code — an abandoned checkout returns to the cart
+    // page, and a placed order lands on /thank-you (Wix appends ?orderId=). Keep on a kit update.
+    callbacks: { postFlowUrl: origin ? `${origin}/cart` : undefined, thankYouPageUrl: origin ? `${origin}/thank-you` : undefined },
   });
   const url = session?.redirectSession?.fullUrl;
   if (!url) throw new Error("Checkout couldn't start: no redirect URL returned.");

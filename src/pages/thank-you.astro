@@ -1,0 +1,8 @@
+---
+// Plan 11: where Wix's hosted checkout returns after an order (?orderId= added by Wix).
+import SiteLayout from "../layouts/SiteLayout.astro";
+import ThankYou from "../components/storefront/ThankYou";
+---
+<SiteLayout title="Thank you">
+  <ThankYou client:only="react" />
+</SiteLayout>
