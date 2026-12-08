@@ -66,7 +66,7 @@ On a product page, the 3D button and the 3D thumbnail (disabled since plan 07) n
 1. [x] **Packages**: `three`, `@react-three/fiber@8`, `@react-three/drei@9`, and `optimizeDeps`. (check: `npm run check`, `npm run build`.) Commit.
 2. [x] **Model data**: the `ProductModels` row in `[slug].astro` as a `model` prop; 3D controls enabled only with a model. (check: `npm run check`.) Commit.
 3. [x] **Viewer**: `src/components/storefront/ShoeViewer.tsx` (lazy) with loading, framing, recolor, controls and the fallback paths. (check: `npm run check`, `npm run build`; the viewer chunk is separate from the product page chunk.) Commit.
-4. [ ] **Wire-up**: the 3D button and thumbnail open it, Photos and a thumbnail close it, and the picked color syncs live. (check: `npm run check`.) Commit.
+4. [x] **Wire-up**: the 3D button and thumbnail open it, Photos and a thumbnail close it, and the picked color syncs live. (check: `npm run check`.) Commit.
 5. [ ] **Tracking and errors**: the 6 events, `captureError`, and `.posthog-events.json`. (check: `npm run check`.) Commit.
 6. [ ] **Verify on the preview** (Playwright, Chrome with WebGL):
    - open by the button and by the thumbnail;

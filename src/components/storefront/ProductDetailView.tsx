@@ -2,7 +2,7 @@
 // live in the kit's useProductDetail; this file is layout. Everything shown comes from Wix Stores
 // (product, gallery, options, info sections, recommendations) or Wix CMS (the perk rows), except the
 // "Secure Checkout" perk (true of Wix checkout) and the 3D controls (plan 09: enabled when the shoe has a ProductModels row).
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useProductDetail } from "../../hooks/storefront/useProductDetail";
 import OptionPicker from "./OptionPicker";
@@ -11,7 +11,12 @@ import { Ribbon } from "./ProductCard";
 import { imgAttrs } from "../../wix/media";
 import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
 import { track } from "../../lib/analytics";
-import type { ShoeModel } from "./shoe-model";
+import { nodeColors, type ShoeModel } from "./shoe-model";
+import type { ViewerFailure } from "./ShoeViewer";
+
+// Plan 09: the 3D viewer is its own chunk, fetched on the first 3D click.
+const ShoeViewer = lazy(() => import("./ShoeViewer"));
+export const NOTE_3D_FAILED = "3D view isn't available right now — showing photos.";
 
 export interface Perk {
   title: string;
@@ -43,6 +48,8 @@ function Icon({ name, size = 28 }: { name: string; size?: number }) {
       return <svg {...common}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>;
     case "cube":
       return <svg {...common}><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></svg>;
+    case "photo":
+      return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="M21 16l-5-5-8 8" /></svg>;
     case "prev":
       return <svg {...common}><path d="M15 6l-6 6 6 6" /></svg>;
     case "next":
@@ -106,6 +113,24 @@ export default function ProductDetailView(props: {
   const [fullscreen, setFullscreen] = useState(false);
   // A color pick swaps the photo: a new selection image wins over a thumbnail or arrow step.
   useEffect(() => setPicked(null), [d.imageUrl]);
+  // Plan 09: the photo box shows the 3D shoe while mode3d; a failure returns to photos with note3d.
+  const [mode3d, setMode3d] = useState(false);
+  const [note3d, setNote3d] = useState<string | null>(null);
+  const colorChoiceId = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.choiceId ?? null;
+  const colors3d = useMemo(() => (props.model ? nodeColors(props.model, colorChoiceId) : {}), [props.model, colorChoiceId]);
+  const open3D = (_trigger: "button" | "thumbnail") => {
+    if (!props.model || mode3d) return;
+    setNote3d(null);
+    setMode3d(true);
+  };
+  const close3D = () => {
+    if (!mode3d) return;
+    setMode3d(false);
+  };
+  const failed3D = (_reason: ViewerFailure, _error: Error) => {
+    setMode3d(false);
+    setNote3d(NOTE_3D_FAILED);
+  };
   // Top of the purchase funnel: once per product shown (not per variant pick).
   const viewedId = d.product?.id;
   useEffect(() => {
@@ -175,42 +200,60 @@ export default function ProductDetailView(props: {
         {/* Gallery: thumbnails left of the photo on md+, a row under a bounded band on phones. */}
         <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start md:gap-6">
           <div className="relative flex max-h-[32vh] flex-1 items-center justify-center overflow-hidden rounded-sm bg-surface md:aspect-square md:max-h-none">
-            {"src" in primaryImg ? (
+            {mode3d && props.model ? (
+              <div className="aspect-square h-[32vh] max-w-full md:h-full md:w-full">
+                <Suspense fallback={<span className="absolute inset-0 m-auto h-8 w-8 animate-spin rounded-full border-2 border-border border-t-foreground" aria-hidden="true" />}>
+                  <ShoeViewer model={props.model} colors={colors3d} label={`${p.name} in 3D${colorway && colorGroup?.choices.some((c) => c.selected) ? `, ${colorway}` : ""}. Drag to turn, scroll or pinch to zoom.`}
+                    onFailed={failed3D} />
+                </Suspense>
+              </div>
+            ) : "src" in primaryImg ? (
               <img {...primaryImg} loading="eager" alt={colorway && colorGroup?.choices.some((c) => c.selected) ? `${p.name} in ${colorway}` : p.name}
                 className="h-full max-h-[32vh] w-full object-contain md:max-h-none" />
             ) : (
               <div className="flex aspect-square w-full items-center justify-center text-muted-foreground">{p.name}</div>
             )}
-            {gallery.length > 0 && (
+            {!mode3d && gallery.length > 0 && (
               <button type="button" onClick={() => setFullscreen(true)} aria-label="View photo full screen" className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-sm bg-card/80 hover:bg-card">
                 <Icon name="expand" size={20} />
               </button>
             )}
-            {gallery.length > 1 && (
+            {!mode3d && gallery.length > 1 && (
               <>
                 <button type="button" onClick={() => step(index - 1)} aria-label="Previous photo" className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-sm hover:bg-secondary"><Icon name="prev" size={18} /></button>
                 <button type="button" onClick={() => step(index + 1)} aria-label="Next photo" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-sm hover:bg-secondary"><Icon name="next" size={18} /></button>
               </>
             )}
-            <button type="button" disabled={!has3D} title={has3D ? undefined : "Coming soon"} aria-label={has3D ? "View in 3D" : "3D view — coming soon"}
-              className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold shadow-sm ${has3D ? "hover:bg-secondary" : "opacity-60"}`}>
-              <Icon name="cube" size={18} /> 3D
-            </button>
+            {mode3d ? (
+              <button type="button" onClick={close3D} aria-label="Back to photos"
+                className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold shadow-sm hover:bg-secondary">
+                <Icon name="photo" size={18} /> Photos
+              </button>
+            ) : (
+              <button type="button" disabled={!has3D} onClick={() => open3D("button")} title={has3D ? undefined : "Coming soon"} aria-label={has3D ? "View in 3D" : "3D view — coming soon"}
+                className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold shadow-sm ${has3D ? "hover:bg-secondary" : "opacity-60"}`}>
+                <Icon name="cube" size={18} /> 3D
+              </button>
+            )}
+            {note3d && (
+              <p role="status" className="absolute left-3 right-16 top-3 rounded-sm bg-card/95 px-3 py-2 text-sm shadow-sm">{note3d}</p>
+            )}
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1 md:w-[88px] md:shrink-0 md:flex-col md:gap-3 md:overflow-visible md:pb-0" role="list" aria-label="Product images">
             {gallery.length > 1 &&
               gallery.map((url, i) => {
                 const thumb = imgAttrs(url, "88px");
-                const active = url === primary;
+                const active = !mode3d && url === primary;
                 return (
-                  <button key={url} type="button" role="listitem" onClick={() => setPicked(url)} aria-label={`Show photo ${i + 1} of ${gallery.length}`} aria-pressed={active}
+                  <button key={url} type="button" role="listitem" onClick={() => { close3D(); setPicked(url); }} aria-label={`Show photo ${i + 1} of ${gallery.length}`} aria-pressed={active}
                     className={`${thumbBtn} ${active ? "border-2 border-foreground" : "border-border"}`}>
                     {"src" in thumb && <img {...thumb} alt="" className="h-full w-full object-cover" />}
                   </button>
                 );
               })}
-            <button type="button" role="listitem" disabled={!has3D} title={has3D ? undefined : "Coming soon"} aria-label={has3D ? "View in 3D" : "3D view — coming soon"}
-              className={`${thumbBtn} flex flex-col items-center justify-center gap-1 border-border ${has3D ? "text-foreground hover:bg-secondary" : "text-muted-foreground opacity-60"}`}>
+            <button type="button" role="listitem" disabled={!has3D} onClick={() => open3D("thumbnail")} title={has3D ? undefined : "Coming soon"} aria-label={has3D ? "View in 3D" : "3D view — coming soon"}
+              aria-pressed={has3D ? mode3d : undefined}
+              className={`${thumbBtn} flex flex-col items-center justify-center gap-1 ${mode3d ? "border-2 border-foreground" : "border-border"} ${has3D ? "text-foreground hover:bg-secondary" : "text-muted-foreground opacity-60"}`}>
               <Icon name="cube" size={22} />
               <span className="font-display text-sm font-semibold">3D</span>
             </button>
