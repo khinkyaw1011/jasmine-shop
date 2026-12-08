@@ -17,5 +17,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // The product page lazy-loads the 3D viewer (plan 09); pre-bundle its packages so the dev server
+    // doesn't reload mid-request when they are first imported (agent_instructions, Known gotchas).
+    optimizeDeps: {
+      include: ["three", "@react-three/fiber", "@react-three/drei", "three/examples/jsm/libs/meshopt_decoder.module.js"],
+    },
   },
 });
