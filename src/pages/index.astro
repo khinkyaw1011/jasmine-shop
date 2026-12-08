@@ -1,82 +1,100 @@
 ---
+// Home (plan 05): every product, category, price and promo comes from Wix. The hero, banner and
+// perks are HomePromos rows (Wix CMS), joined to their Wix Stores product by slug; the category tiles
+// and product rows are Wix Stores. Only section headings and the empty/error states are fixed copy.
 import SiteLayout from "../layouts/SiteLayout.astro";
-import ProductGrid from "../components/storefront/ProductGrid";
-import { fetchProducts, fetchCategories, fetchProductsByCategory } from "../wix/storefront/catalog";
+import HomeCarousel, { type PromoSlide } from "../components/home/HomeCarousel";
+import HomeProductRow from "../components/home/HomeProductRow";
+import { fetchCategories, fetchProductsByCategory, fetchProductBySlug } from "../wix/storefront/catalog";
+import { queryItems } from "../wix/cms/items";
 import { imgAttrs } from "../wix/media";
 import type { Category, ProductSummary } from "../wix/storefront/types";
+import type { CmsItem } from "../wix/cms/types";
 
-let products: ProductSummary[] = [];
-let categories: Category[] = [];
-let failed = false;
-try {
-  [products, categories] = await Promise.all([fetchProducts({ limit: 12 }), fetchCategories()]);
-} catch {
-  failed = true;
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+
+// Each read settles on its own, so one failure hides only its section.
+const [catRes, promoRes] = await Promise.allSettled([
+  fetchCategories(),
+  queryItems("HomePromos", {
+    filters: [{ field: "active", op: "eq", value: true }],
+    sort: [{ field: "order", direction: "asc" }],
+    limit: 50,
+  }),
+]);
+const categories: Category[] = catRes.status === "fulfilled" ? catRes.value : [];
+const promos: CmsItem[] = promoRes.status === "fulfilled" ? promoRes.value.items : [];
+
+const bySlug = (slug: string) => categories.find((c) => c.slug === slug);
+const byOrder = (a: Category, b: Category) => a.index - b.index || a.name.localeCompare(b.name);
+const newCat = bySlug("new-arrivals");
+const popularCat = bySlug("popular");
+const sports = categories.find((c) => c.slug === "sports" && c.parentId === null);
+
+async function list(cat: Category | undefined, limit: number): Promise<ProductSummary[] | null> {
+  if (!cat) return null;
+  try {
+    return await fetchProductsByCategory(cat.id, { limit });
+  } catch {
+    return null; // null = failed or missing; [] = an empty category
+  }
+}
+const [newArrivals, popular] = await Promise.all([list(newCat, 3), list(popularCat, 4)]);
+
+// Shop by Category: the sports under Sports with their own images (plan 04 set them).
+const categoryTiles = sports ? categories.filter((c) => c.parentId === sports.id).sort(byOrder).slice(0, 5) : [];
+const tileBg = ["bg-tile-1", "bg-tile-2", "bg-tile-3", "bg-tile-4"];
+
+// Promo rows -> slides. A row's product gives the photo and (for the hero) the title.
+const known = new Map<string, { name: string; imageUrl: string }>();
+for (const p of [...(newArrivals ?? []), ...(popular ?? [])]) known.set(p.slug, { name: p.name, imageUrl: p.imageUrl });
+async function productFor(slug: string) {
+  if (!slug) return null;
+  if (known.has(slug)) return known.get(slug)!;
+  try {
+    const d = await fetchProductBySlug(slug);
+    return d ? { name: d.name, imageUrl: d.imageUrl } : null;
+  } catch {
+    return null;
+  }
+}
+async function toSlides(placement: "hero" | "banner"): Promise<PromoSlide[]> {
+  const rows = promos.filter((r) => r.placement === placement);
+  const slides = await Promise.all(
+    rows.map(async (r): Promise<PromoSlide | null> => {
+      const slug = str(r.productSlug);
+      const product = await productFor(slug);
+      const title = str(r.title) || product?.name || "";
+      const imageUrl = str(r.image) || product?.imageUrl || "";
+      const href = str(r.link) || (product ? `/products/${slug}` : "");
+      if (!title || !href) return null; // a row pointing at a missing product is skipped, not shown broken
+      return { id: r._id, eyebrow: str(r.eyebrow), title, text: str(r.text), buttonLabel: str(r.buttonLabel), href, imageUrl, productSlug: product ? slug : "" };
+    }),
+  );
+  return slides.filter((s): s is PromoSlide => s !== null);
+}
+let heroSlides = await toSlides("hero");
+const bannerSlides = await toSlides("banner");
+const perks = promos.filter((r) => r.placement === "perk" && str(r.title));
+
+// Fallback hero (CMS failed or empty): the first New Arrival, with no eyebrow or invented copy.
+if (heroSlides.length === 0 && newArrivals?.[0]) {
+  const p = newArrivals[0];
+  heroSlides = [{ id: `product-${p.id}`, eyebrow: "", title: p.name, text: "", buttonLabel: "Shop now", href: `/products/${p.slug}`, imageUrl: p.imageUrl, productSlug: p.slug }];
 }
 
-// Hero: the product the merchant ribboned "New…", else the first product.
-const hero = products.find((p) => p.ribbons.some((r) => /^new\b/i.test(r))) ?? products[0] ?? null;
-const lineup = products.filter((p) => p.id !== hero?.id).slice(0, 4);
-
-// Category tiles (plan 04): the sports under Sports (Lifestyle, Running, Basketball, Skate, Training),
-// as in the home design; without a Sports category, the shopper-facing top level (Men, Women, Kids).
-// Each image is the category's own, else a product from THAT category.
-const byOrder = (a: Category, b: Category) => a.index - b.index || a.name.localeCompare(b.name);
-const sports = categories.find((c) => c.slug === "sports" && c.parentId === null);
-const topCategories = sports
-  ? categories.filter((c) => c.parentId === sports.id).sort(byOrder).slice(0, 5)
-  : categories.filter((c) => c.parentId === null && ["men", "women", "kids"].includes(c.slug)).sort(byOrder);
-const categoryTiles = await Promise.all(
-  topCategories.map(async (c) => {
-    if (c.imageUrl) return { category: c, imageUrl: c.imageUrl };
-    try {
-      const [first] = await fetchProductsByCategory(c.id, { limit: 1 });
-      return { category: c, imageUrl: first?.imageUrl ?? "" };
-    } catch {
-      return { category: c, imageUrl: "" };
-    }
-  }),
-);
-const tileBg = ["bg-tile-1", "bg-tile-2", "bg-tile-3", "bg-tile-4"];
-const heroImg = hero ? imgAttrs(hero.imageUrl, "(min-width: 768px) 55vw, 100vw") : {};
+const nothing = categories.length === 0 && heroSlides.length === 0 && !newArrivals?.length && !popular?.length;
+const section = "mx-auto max-w-[1440px] px-5 md:px-10";
 ---
 <SiteLayout>
-  {/* Hero */}
-  <section class="mx-auto max-w-[1440px] px-5 pt-6 md:px-10 md:pt-10">
-    <div class="grid overflow-hidden rounded-lg bg-surface md:grid-cols-[1fr_1.15fr]">
-      <div class="flex flex-col justify-center p-6 md:p-12 lg:p-16">
-        <p class="eyebrow">{hero ? "New release · Jasmine sneakers" : "Jasmine sneakers"}</p>
-        <h1 class="mt-3 text-[2.5rem] font-extrabold uppercase leading-[1.05] tracking-tight md:text-display">
-          {hero ? hero.name : "Sneakers for men, women and kids"}
-        </h1>
-        <p class="mt-4 max-w-md text-lg text-muted-foreground">
-          {hero ? "Timeless style. Reimagined for today" : "Shop Jasmine shoes for every day"}
-        </p>
-        {hero && (
-          <p class="mt-5 text-h3 font-semibold">
-            {hero.fromPrice ? `From ${hero.price}` : hero.price !== hero.maxPrice ? `${hero.price} – ${hero.maxPrice}` : hero.price}
-          </p>
-        )}
-        <div class="mt-7 flex flex-wrap gap-3">
-          <a href={hero ? `/products/${hero.slug}` : "/shop"} class="btn-primary min-w-48 justify-between">
-            Shop now
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
-          </a>
-          {hero && <a href="/shop" class="btn-secondary">Shop all sneakers</a>}
-        </div>
-      </div>
-      <a href={hero ? `/products/${hero.slug}` : "/shop"} class="relative block aspect-[4/3] md:aspect-auto md:min-h-[560px]" tabindex="-1" aria-hidden="true">
-        {"src" in heroImg ? (
-          <img {...heroImg} loading="eager" alt="" class="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <div class="absolute inset-0 bg-tile-3" />
-        )}
-      </a>
+  {heroSlides.length > 0 && (
+    <div class={`${section} pt-4 md:pt-6`}>
+      <HomeCarousel client:load slides={heroSlides} placement="hero" />
     </div>
-  </section>
+  )}
 
-  {failed && (
-    <section class="mx-auto max-w-[1440px] px-5 pt-10 md:px-10">
+  {nothing && (
+    <section class={`${section} pt-10`}>
       <div role="alert" class="rounded-md border border-border bg-card p-8 text-center">
         <p class="font-semibold">We couldn't load the shoes right now</p>
         <p class="mt-1 text-sm text-muted-foreground">Refresh the page, or <a href="/shop" class="underline">open the shop</a>.</p>
@@ -84,20 +102,21 @@ const heroImg = hero ? imgAttrs(hero.imageUrl, "(min-width: 768px) 55vw, 100vw")
     </section>
   )}
 
-  {/* Shop by category */}
   {categoryTiles.length > 0 && (
-    <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10 md:pt-24">
-      <h2 class="text-h3 font-bold md:text-h2">Shop by category</h2>
-      <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {categoryTiles.map(({ category, imageUrl }, i) => {
-          const img = imgAttrs(imageUrl, "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw");
+    <section class={`${section} pt-12 md:pt-16`} aria-labelledby="h-categories">
+      <div class="flex items-end justify-between gap-4">
+        <h2 id="h-categories" class="text-[1.75rem] font-bold md:text-[2rem]">Shop by Category</h2>
+        <a href="/category/sports" class="font-display text-base font-semibold text-foreground no-underline hover:underline md:text-lg">View All</a>
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-6">
+        {categoryTiles.map((c, i) => {
+          const img = imgAttrs(c.imageUrl, "(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 50vw");
           return (
-            <a href={`/category/${category.slug}`} class={`group relative block aspect-square overflow-hidden rounded-lg ${tileBg[i % tileBg.length]}`}>
-              {"src" in img && <img {...img} alt="" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
-              <span class="absolute inset-x-2 bottom-2 flex items-center justify-between rounded-md bg-card px-3 py-2.5 sm:inset-x-3 sm:bottom-3 text-foreground">
-                <span class="text-sm font-bold uppercase tracking-wide">{category.name}</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+            <a href={`/category/${c.slug}`} class="group block text-foreground no-underline">
+              <span class={`relative block aspect-square overflow-hidden rounded-sm ${tileBg[i % tileBg.length]}`}>
+                {"src" in img && <img {...img} alt="" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
               </span>
+              <span class="mt-3 block font-display text-lg font-semibold">{c.name}</span>
             </a>
           );
         })}
@@ -105,37 +124,72 @@ const heroImg = hero ? imgAttrs(hero.imageUrl, "(min-width: 768px) 55vw, 100vw")
     </section>
   )}
 
-  {/* The lineup */}
-  {lineup.length > 0 && (
-    <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10 md:pt-24">
+  {newCat && (
+    <section class={`${section} pt-14 md:pt-20`} aria-labelledby="h-new">
       <div class="flex items-end justify-between gap-4">
-        <h2 class="text-h3 font-bold md:text-h2">The Jasmine lineup</h2>
-        <a href="/shop" class="text-sm font-semibold underline underline-offset-4">Shop all</a>
+        <h2 id="h-new" class="text-[1.75rem] font-bold md:text-[2rem]">New Arrivals</h2>
+        <a href="/category/new-arrivals" class="font-display text-base font-semibold text-foreground no-underline hover:underline md:text-lg">View All</a>
       </div>
       <div class="mt-6">
-        <ProductGrid client:load products={lineup} />
+        {newArrivals === null ? (
+          <p role="alert" class="text-muted-foreground">New arrivals couldn't load. <a href="/category/new-arrivals" class="underline">Open the page</a>.</p>
+        ) : newArrivals.length === 0 ? (
+          <p class="text-muted-foreground">New styles are on the way.</p>
+        ) : (
+          <HomeProductRow client:load products={newArrivals} list="new_arrivals" columns={3} />
+        )}
       </div>
     </section>
   )}
 
-  {!failed && products.length === 0 && (
-    <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10">
-      <div class="rounded-md border border-border bg-card p-8 text-center">
-        <p class="font-semibold">New styles are on the way</p>
-        <p class="mt-1 text-sm text-muted-foreground">Check back soon for the first Jasmine drop.</p>
-      </div>
-    </section>
-  )}
-
-  {/* Brand strip */}
-  <section class="mx-auto max-w-[1440px] px-5 pt-16 md:px-10 md:pt-24">
-    <div class="grid gap-6 rounded-lg bg-foreground p-8 text-background md:grid-cols-2 md:items-center md:p-14">
-      <p class="wordmark text-[3rem] md:text-[3.5rem] lg:text-[4.5rem] xl:text-[6rem]">Jasmine</p>
-      <div>
-        <h2 class="text-h3 font-bold">Timeless style, reimagined for today</h2>
-        <p class="mt-3 text-background/75">Modern classics with heritage details and premium materials.</p>
-        <a href="/about" class="btn-secondary mt-6">Our story</a>
-      </div>
+  {bannerSlides.length > 0 && (
+    <div class={`${section} pt-14 md:pt-20`}>
+      <HomeCarousel client:visible slides={bannerSlides} placement="banner" />
     </div>
-  </section>
+  )}
+
+  {popularCat && (
+    <section class={`${section} pt-14 md:pt-20`} aria-labelledby="h-popular">
+      <div class="flex items-end justify-between gap-4">
+        <h2 id="h-popular" class="text-[1.75rem] font-bold md:text-[2rem]">Popular Right Now</h2>
+        <a href="/category/popular" class="font-display text-base font-semibold text-foreground no-underline hover:underline md:text-lg">View All</a>
+      </div>
+      <div class="mt-6">
+        {popular === null ? (
+          <p role="alert" class="text-muted-foreground">Popular styles couldn't load. <a href="/category/popular" class="underline">Open the page</a>.</p>
+        ) : popular.length === 0 ? (
+          <p class="text-muted-foreground">Check back soon.</p>
+        ) : (
+          <HomeProductRow client:visible products={popular} list="popular" columns={4} />
+        )}
+      </div>
+    </section>
+  )}
+
+  {perks.length > 0 && (
+    <section class={`${section} pt-14 md:pt-20`} aria-labelledby="h-members">
+      <h2 id="h-members" class="text-[1.75rem] font-bold md:text-[2rem]">Members Get More</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {perks.map((p) => (
+          <li class="flex items-center gap-5 rounded-sm bg-card/60 px-6 py-5">
+            <span class="shrink-0" aria-hidden="true">
+              {p.icon === "returns" ? (
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></svg>
+              ) : p.icon === "shipping" ? (
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2z" /><path d="M13 9h4l4 4v3h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>
+              ) : (
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12l-8 8-8-8 8-8z" /></svg>
+              )}
+            </span>
+            <span>
+              <span class="block font-display text-lg font-semibold">{str(p.title)}</span>
+              {str(p.text) && <span class="block text-sm text-muted-foreground">{str(p.text)}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <div class="pb-16 md:pb-24"></div>
 </SiteLayout>
