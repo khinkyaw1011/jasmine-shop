@@ -27,3 +27,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 .install-exit
+
+# raw product photos for Tripo Studio (scripts/models/raw-photos.mjs)
+models/raw/
