@@ -84,5 +84,9 @@
       "sizeInBytes": 2025980,
       "localBytes": 2025980
     }
+  },
+  "collection": {
+    "id": "ProductModels",
+    "rows": 12
   }
 }

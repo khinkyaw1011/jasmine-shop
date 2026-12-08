@@ -9,4 +9,4 @@
 | 05 | [Home page on real Wix data, matched to the design, with click tracking](05-home-real-data.md) | done |
 | 06 | [Explore page from the design, with shareable filters and filter tracking](06-explore-page.md) | done |
 | 07 | [Product page from the design, with view and add-to-cart tracking](07-product-page.md) | done |
-| 08 | [3D models in Wix Media and the ProductModels CMS collection](08-3d-models.md) | approved |
+| 08 | [3D models in Wix Media and the ProductModels CMS collection](08-3d-models.md) | done |

@@ -1,6 +1,6 @@
 # 08 · 3D models in Wix Media and the ProductModels CMS collection
 
-Status: approved
+Status: done
 
 Request:
 - "The kix catalogs in the seed folder has an optimized 3D model and color data for every product. upload each model to wix Media and save it in a ProductModel CMS collection with its product, its parts and its color presets, following the catalogs's README and using the wix manage skill."
@@ -96,4 +96,16 @@ A later 3D viewer (the disabled 3D button and thumbnail from plan 07, and Custom
 
 ## Result
 
-_To be filled in at close-out._
+Done on 2026-12-08.
+
+- **Wix Media**: all 12 `model.glb` files are stored as `MODEL3D` at `https://static.wixstatic.com/3d/<id>.glb`, READY and byte-identical to the catalog files (URLs in `prompts/08-models-result.json`). They're served as `model/gltf-binary` with `Access-Control-Allow-Origin: *`.
+- **The gate**: Circuit Trainer was uploaded alone first and loaded from its Wix URL in Chrome on the site's origin with three.js `GLTFLoader`. It loaded in about 1 second, with 9 meshes `tripo_part_0`–`8` matching the README's parts, and it rendered as the Cloud White shoe. Only then were the other 11 uploaded.
+- **`ProductModels`**: created with public read (`read: ANYONE`, the rest `ADMIN`). It has 12 rows, each with `_id` set to the Stores product id, plus `title`, `productSlug`, `modelUrl`, `modelFileId`, `modelBytes`, `madeFromColor`, `rotateYDegrees`, `zones`, `parts` (`{ node, zone, label }`) and `presets` (`{ choiceId, color, zones }`).
+  - Every preset's `choiceId` was looked up by name in the product's live Color choices (the script fails if any is missing).
+  - Part counts match the README (3 to 9 per shoe).
+- **Read path**: an anonymous visitor client (the site's public OAuth client, as the storefront uses) read all 12 rows with their URLs, parts and presets.
+- Findings:
+  - **The models use meshopt compression** (`EXT_meshopt_compression`). `GLTFLoader` needs `setMeshoptDecoder(MeshoptDecoder)` (`three/examples/jsm/libs/meshopt_decoder.module.js`). The README's "no Draco decoder" is true, but meshopt still needs a decoder. The first load failed without it, and the viewer plan must include it.
+  - `PATCH displayField: "title"` answered "no changes" (WDE0075), so the collection already used `title`. The script records this as a warning, not a failure.
+  - A CMS `REFERENCE` can't target Stores catalog v3 products, so the row id is the link to the product (README step 5).
+- Lesson: before writing data for a viewer, load one real asset from its final URL with the real loader. Here that caught the decoder requirement before anything depended on it.
