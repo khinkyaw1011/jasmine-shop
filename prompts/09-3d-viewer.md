@@ -1,6 +1,6 @@
 # 09 · 3D view on the product page (React Three Fiber), with viewer tracking and error reporting
 
-Status: review
+Status: approved
 
 Request: "Turn on the 3D view on the product page, using the attached design. The 3D button and the 3D View thumbnail should open a React Three Fiber viewer that loads the shoe's model from Wix in the color the shopper picked, and show the photos if 3D can't load. Track viewer use with the PostHog instrument product analytics skill and report 3D errors with the instrument error tracking skill."
 
