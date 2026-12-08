@@ -31,7 +31,8 @@
     "astro": "^7.3.2",
     "posthog-js": "^1.457.11",
     "tailwindcss": "^4.1.7",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "@wix/data": "^1.0.512"
   },
   "devDependencies": {
     "@astrojs/react": "^6.0.6",

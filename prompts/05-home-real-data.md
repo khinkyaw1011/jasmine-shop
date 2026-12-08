@@ -102,7 +102,7 @@ Who owns what:
 ## Steps
 
 1. [ ] **Commit the existing PostHog setup** (owner's work, unchanged). (check: `npm run check`, `npm run build`; `git status` shows only `.posthog/`, `.seed/` and design assets untracked.)
-2. [ ] **CMS**: deploy the kit's cms vertical, `npm install`, and write `prompts/05-cms-plan.json` (HomePromos, 6 rows). Run `seed-cms.mjs`. (check: deploy only adds files; seed exit 0, 6 items verified; `queryItems` returns them through the data layer on the preview.) Commit.
+2. [x] **CMS**: deploy the kit's cms vertical, `npm install`, and write `prompts/05-cms-plan.json` (HomePromos, 6 rows). Run `seed-cms.mjs`. (check: deploy only adds files; seed exit 0, 6 items verified; `queryItems` returns them through the data layer on the preview.) Commit.
 3. [ ] **Type and chrome**: `--font-display` and `--color-promo` in `global.css`; header and footer in `SiteLayout.astro`. (check: `npm run check`; header and footer screenshots at 1440px and 390px.) Commit.
 4. [ ] **QuickAdd icon appearance** plus the `HomeProductRow` tile. (check: `npm run check`; on the preview, the bag on a tile opens the picker, and an add lands in the cart drawer.) Commit.
 5. [ ] **Home page**: rewrite `index.astro` with the sections above, plus `HomeCarousel.tsx`. (check: `npm run check`, `npm run build`; no hard-coded product, price or copy except headings and the empty and error states.) Commit.

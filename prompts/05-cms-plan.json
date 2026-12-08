@@ -1,0 +1,29 @@
+{
+  "collections": [
+    {
+      "id": "HomePromos",
+      "displayName": "Home Promos",
+      "fields": [
+        { "key": "title", "type": "TEXT" },
+        { "key": "placement", "type": "TEXT" },
+        { "key": "order", "type": "NUMBER" },
+        { "key": "active", "type": "BOOLEAN" },
+        { "key": "eyebrow", "type": "TEXT" },
+        { "key": "text", "type": "TEXT" },
+        { "key": "buttonLabel", "type": "TEXT" },
+        { "key": "link", "type": "TEXT" },
+        { "key": "productSlug", "type": "TEXT" },
+        { "key": "image", "type": "IMAGE" },
+        { "key": "icon", "type": "TEXT" }
+      ],
+      "items": [
+        { "placement": "hero", "order": 1, "active": true, "eyebrow": "New release", "text": "Timeless style. Reimagined for today.", "buttonLabel": "Shop now", "productSlug": "jasmine-court-1-retro" },
+        { "placement": "hero", "order": 2, "active": true, "eyebrow": "New release", "text": "Timeless style. Reimagined for today.", "buttonLabel": "Shop now", "productSlug": "jasmine-strap-high-lx" },
+        { "placement": "hero", "order": 3, "active": true, "eyebrow": "New release", "text": "Timeless style. Reimagined for today.", "buttonLabel": "Shop now", "productSlug": "jasmine-summit-high" },
+        { "placement": "banner", "order": 1, "active": true, "eyebrow": "Limited collection", "title": "Built for what's next", "text": "Icons, reimagined.", "buttonLabel": "Explore", "link": "/category/popular", "productSlug": "jasmine-nightshift-high" },
+        { "placement": "perk", "order": 1, "active": true, "title": "Free Shipping", "text": "On orders over $100", "icon": "shipping" },
+        { "placement": "perk", "order": 2, "active": true, "title": "Easy Returns", "text": "30-day return policy", "icon": "returns" }
+      ]
+    }
+  ]
+}
