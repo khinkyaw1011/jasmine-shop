@@ -8,7 +8,7 @@ import type { ProductSummary } from "../../wix/storefront/types";
 
 const TILE_BG = ["bg-tile-1", "bg-tile-2", "bg-tile-3", "bg-tile-4"];
 
-export type TileList = "new_arrivals" | "popular" | "explore";
+export type TileList = "new_arrivals" | "popular" | "explore" | "recommendations";
 
 /** "From", a range, or the price with its labelled "was" — straight from the DTO (kit contract). */
 function Price({ p }: { p: ProductSummary }) {
@@ -39,7 +39,7 @@ export default function ProductTile({
   product: ProductSummary;
   index: number;
   list: TileList;
-  page: "home" | "explore";
+  page: "home" | "explore" | "product";
   sizes: string;
   categorySlug?: string;
 }) {

@@ -73,10 +73,10 @@ The owner sees in PostHog each product view and each add to cart, with the produ
 
 ## Steps
 
-1. [ ] **Server data**: perks and recommendations in `[slug].astro`. (check: `npm run check`.) Commit.
-2. [ ] **Gallery**: vertical thumbnails, arrows, the full-screen dialog, and the disabled 3D thumbnail and button. (check: `npm run check`.) Commit.
-3. [ ] **Buy column**: label, name, price, `OptionPicker` design look, Add to Cart. (check: `npm run check`.) Commit.
-4. [ ] **Sections**: perks, About This Product, Product Details, You Might Also Like. (check: `npm run check`, `npm run build`.) Commit.
+1. [x] **Server data**: perks and recommendations in `[slug].astro`. (check: `npm run check`.) Commit.
+2. [x] **Gallery**: vertical thumbnails, arrows, the full-screen dialog, and the disabled 3D thumbnail and button. (check: `npm run check`.) Commit.
+3. [x] **Buy column**: label, name, price, `OptionPicker` design look, Add to Cart. (check: `npm run check`.) Commit.
+4. [x] **Sections**: perks, About This Product, Product Details, You Might Also Like. (check: `npm run check`, `npm run build`.) Commit.
 5. [ ] **Tracking**: enriched `product_viewed` and `product_added_to_cart`, the recommendations `product_clicked`, and `.posthog-events.json`. (check: on the preview, the Playwright spy opens a product, picks a color and a size, adds to cart, quick-adds from a recommendation tile, clicks a recommendation, and prints each event; PostHog POSTs return 200.) Commit.
 6. [ ] **Verify**:
    - preview screenshots at 1440px and 390px beside the design, including the first screen at 390px with the photo, name, price, first choice and button;

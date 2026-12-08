@@ -1,22 +1,118 @@
-import { useEffect, useState } from "react";
+// The product page (plan 07, design `wix-details.png`). Selection, variant resolution and the add
+// live in the kit's useProductDetail; this file is layout. Everything shown comes from Wix Stores
+// (product, gallery, options, info sections, recommendations) or Wix CMS (the perk rows), except the
+// "Secure Checkout" perk (true of Wix checkout) and the 3D controls, shown disabled until the 3D plan.
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useProductDetail } from "../../hooks/storefront/useProductDetail";
 import OptionPicker from "./OptionPicker";
+import ProductTile from "./ProductTile";
 import { Ribbon } from "./ProductCard";
 import { imgAttrs } from "../../wix/media";
-import type { ProductDetail } from "../../wix/storefront/types";
+import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
 import { track } from "../../lib/analytics";
 
-export default function ProductDetailView(props: { initial?: ProductDetail | null; slug?: string }) {
+export interface Perk {
+  title: string;
+  text: string;
+  icon: string;
+}
+
+/** An info section's paragraphs / list items as plain lines (the Features bullets). */
+function lines(html: string): string[] {
+  const decode = (t: string) =>
+    t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const parts = html.match(/<(p|li)\b[^>]*>[\s\S]*?<\/\1>/gi) ?? [html];
+  return parts.map((p) => decode(p.replace(/<[^>]+>/g, "")).trim()).filter(Boolean);
+}
+const text = (html: string) => lines(html).join(" ");
+
+function Icon({ name, size = 28 }: { name: string; size?: number }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  switch (name) {
+    case "shipping":
+      return <svg {...common}><path d="M2 6h11v10H2z" /><path d="M13 9h4l4 4v3h-8" /><circle cx="6" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>;
+    case "returns":
+      return <svg {...common}><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /></svg>;
+    case "lock":
+      return <svg {...common}><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /><path d="M12 14v3" /></svg>;
+    case "check":
+      return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.5 2.5L16 9.5" /></svg>;
+    case "expand":
+      return <svg {...common}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>;
+    case "cube":
+      return <svg {...common}><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></svg>;
+    case "prev":
+      return <svg {...common}><path d="M15 6l-6 6 6 6" /></svg>;
+    case "next":
+      return <svg {...common}><path d="M9 6l6 6-6 6" /></svg>;
+    default:
+      return <svg {...common}><path d="M20 12l-8 8-8-8 8-8z" /></svg>;
+  }
+}
+
+/** Full-screen photo view: root-level, scroll lock, Escape, arrow keys, focus in and back. */
+function Lightbox({ urls, index, alt, onIndex, onClose }: { urls: string[]; index: number; alt: string; onIndex: (i: number) => void; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") onIndex(index - 1);
+      if (e.key === "ArrowRight") onIndex(index + 1);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [index, onClose, onIndex]);
+  const img = imgAttrs(urls[index] ?? "", "100vw");
+  return createPortal(
+    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`${alt}, photo ${index + 1} of ${urls.length}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background outline-none" onClick={onClose}>
+      {"src" in img && <img {...img} loading="eager" alt={alt} className="max-h-[90vh] max-w-[92vw] object-contain" onClick={(e) => e.stopPropagation()} />}
+      <button type="button" onClick={onClose} aria-label="Close full screen" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-card text-2xl shadow-sm">×</button>
+      {urls.length > 1 && (
+        <>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onIndex(index - 1); }} aria-label="Previous photo" className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-sm"><Icon name="prev" size={20} /></button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onIndex(index + 1); }} aria-label="Next photo" className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-sm"><Icon name="next" size={20} /></button>
+        </>
+      )}
+    </div>,
+    document.body,
+  );
+}
+
+export default function ProductDetailView(props: {
+  initial?: ProductDetail | null;
+  slug?: string;
+  perks?: Perk[];
+  recommendations?: ProductSummary[];
+  mainCategory?: { slug: string; name: string } | null;
+}) {
   // Hooks first, branches after.
   const d = useProductDetail(props);
   const [picked, setPicked] = useState<string | null>(null);
-  // A color pick swaps the photo: a new selection image wins over a thumbnail clicked earlier.
+  const [fullscreen, setFullscreen] = useState(false);
+  // A color pick swaps the photo: a new selection image wins over a thumbnail or arrow step.
   useEffect(() => setPicked(null), [d.imageUrl]);
   // Top of the purchase funnel: once per product shown (not per variant pick).
   const viewedId = d.product?.id;
   useEffect(() => {
     if (!viewedId || !d.product) return;
-    track("product_viewed", { product_id: viewedId, product_slug: d.product.slug, product_name: d.product.name, price: d.product.price });
+    track("product_viewed", {
+      product_id: viewedId,
+      product_slug: d.product.slug,
+      product_name: d.product.name,
+      price: d.product.price,
+      compare_at_price: d.product.compareAtPrice ?? undefined,
+      category_slug: props.mainCategory?.slug,
+    });
   }, [viewedId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (d.notFound) {
@@ -45,69 +141,100 @@ export default function ProductDetailView(props: { initial?: ProductDetail | nul
   const p = d.product;
   const gallery = p.gallery;
   const primary = picked ?? d.imageUrl ?? gallery[0] ?? "";
-  const primaryImg = imgAttrs(primary, "(min-width: 768px) 50vw, 100vw");
+  const index = Math.max(0, gallery.indexOf(primary));
+  const step = (i: number) => gallery.length && setPicked(gallery[((i % gallery.length) + gallery.length) % gallery.length]);
+  const primaryImg = imgAttrs(primary, "(min-width: 768px) 45vw, 100vw");
+
+  const section = (re: RegExp) => p.infoSections.find((s) => re.test(s.title));
+  const features = section(/^features?$/i);
+  const materials = section(/^materials?$/i);
+  const care = section(/^care$/i);
+  const others = p.infoSections.filter((s) => s !== features && s !== materials && s !== care);
+  const colorGroup = d.optionGroups.find((g) => g.isColor);
+  const colorway = colorGroup?.choices.find((c) => c.selected)?.name ?? colorGroup?.choices.map((c) => c.name).join(" / ") ?? "";
+  const details: [string, string][] = [
+    ["Colorway", colorway],
+    ["Material", materials ? text(materials.html) : ""],
+    ["Product Care", care ? text(care.html) : ""],
+    ...others.map((s): [string, string] => [s.title, text(s.html)]),
+    ["SKU", d.variant?.sku ?? ""],
+  ].filter((r): r is [string, string] => !!r[1]);
+  const perks: Perk[] = props.perks?.length ? [...props.perks, { title: "Secure Checkout", text: "Checkout secured by Wix", icon: "lock" }] : [];
+  const recs = props.recommendations ?? [];
+  const thumbBtn = "aspect-square w-16 shrink-0 overflow-hidden rounded-sm border bg-surface md:w-full";
 
   return (
-    <div className="mx-auto max-w-[1440px] px-5 pt-5 md:px-10 md:pt-8">
-      {p.breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="mb-5 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border bg-card px-3.5 py-2 text-sm">
-          <a href="/" className="text-foreground no-underline hover:underline">Home</a>
-          {p.breadcrumbs.map((c) => (
-            <span key={c.id} className="contents">
-              <span className="text-muted-foreground" aria-hidden="true">/</span>
-              <a href={`/category/${c.slug}`} className="text-foreground no-underline hover:underline">{c.name}</a>
-            </span>
-          ))}
-          <span className="text-muted-foreground" aria-hidden="true">/</span>
-          <span className="text-muted-foreground" aria-current="page">{p.name}</span>
-        </nav>
-      )}
-
-      <div className="md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-12 lg:gap-16">
-        {/* Gallery: one primary image, bounded on phones, and a thumbnail row under it. */}
-        <div className="md:sticky md:top-24 md:self-start">
-          <div className="flex max-h-[45vh] items-center justify-center overflow-hidden rounded-md bg-surface md:aspect-square md:max-h-none">
+    <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-5 md:px-10 md:pb-24 md:pt-8">
+      <div className="md:grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-10 lg:gap-14">
+        {/* Gallery: thumbnails left of the photo on md+, a row under a bounded band on phones. */}
+        <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start md:gap-6">
+          <div className="relative flex max-h-[45vh] flex-1 items-center justify-center overflow-hidden rounded-sm bg-surface md:aspect-square md:max-h-none">
             {"src" in primaryImg ? (
-              <img {...primaryImg} loading="eager" alt={p.name} className="h-full max-h-[45vh] w-full object-contain md:max-h-none" />
+              <img {...primaryImg} loading="eager" alt={colorway && colorGroup?.choices.some((c) => c.selected) ? `${p.name} in ${colorway}` : p.name}
+                className="h-full max-h-[45vh] w-full object-contain md:max-h-none" />
             ) : (
               <div className="flex aspect-square w-full items-center justify-center text-muted-foreground">{p.name}</div>
             )}
+            {gallery.length > 0 && (
+              <button type="button" onClick={() => setFullscreen(true)} aria-label="View photo full screen" className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-sm bg-card/80 hover:bg-card">
+                <Icon name="expand" size={20} />
+              </button>
+            )}
+            {gallery.length > 1 && (
+              <>
+                <button type="button" onClick={() => step(index - 1)} aria-label="Previous photo" className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-sm hover:bg-secondary"><Icon name="prev" size={18} /></button>
+                <button type="button" onClick={() => step(index + 1)} aria-label="Next photo" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-sm hover:bg-secondary"><Icon name="next" size={18} /></button>
+              </>
+            )}
+            <button type="button" disabled title="Coming soon" aria-label="3D view — coming soon"
+              className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold opacity-60 shadow-sm">
+              <Icon name="cube" size={18} /> 3D
+            </button>
           </div>
-          {gallery.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Product images">
-              {gallery.map((url, i) => {
-                const thumb = imgAttrs(url, "80px");
+          <div className="flex gap-2 overflow-x-auto pb-1 md:w-[88px] md:shrink-0 md:flex-col md:gap-3 md:overflow-visible md:pb-0" role="list" aria-label="Product images">
+            {gallery.length > 1 &&
+              gallery.map((url, i) => {
+                const thumb = imgAttrs(url, "88px");
                 const active = url === primary;
                 return (
-                  <button
-                    key={url}
-                    type="button"
-                    role="listitem"
-                    onClick={() => setPicked(url)}
-                    aria-label={`Show image ${i + 1} of ${gallery.length}`}
-                    aria-pressed={active}
-                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-sm border bg-surface md:h-20 md:w-20 ${active ? "border-foreground border-2" : "border-border"}`}
-                  >
+                  <button key={url} type="button" role="listitem" onClick={() => setPicked(url)} aria-label={`Show photo ${i + 1} of ${gallery.length}`} aria-pressed={active}
+                    className={`${thumbBtn} ${active ? "border-2 border-foreground" : "border-border"}`}>
                     {"src" in thumb && <img {...thumb} alt="" className="h-full w-full object-cover" />}
                   </button>
                 );
               })}
-            </div>
-          )}
+            <button type="button" role="listitem" disabled title="Coming soon" aria-label="3D view — coming soon"
+              className={`${thumbBtn} flex flex-col items-center justify-center gap-1 border-border text-muted-foreground opacity-60`}>
+              <Icon name="cube" size={22} />
+              <span className="font-display text-sm font-semibold">3D</span>
+            </button>
+          </div>
         </div>
 
         {/* Buy column */}
         <div className="mt-6 md:mt-0">
+          {p.breadcrumbs.length > 0 && (
+            <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+              <a href="/" className="text-muted-foreground no-underline hover:text-foreground">Home</a>
+              {p.breadcrumbs.map((c) => (
+                <span key={c.id} className="contents">
+                  <span aria-hidden="true">/</span>
+                  <a href={`/category/${c.slug}`} className="text-muted-foreground no-underline hover:text-foreground">{c.name}</a>
+                </span>
+              ))}
+            </nav>
+          )}
+          {props.mainCategory && <p className="text-sm text-muted-foreground">{props.mainCategory.name} shoe</p>}
           {p.ribbons.length > 0 && (
-            <div className="mb-3 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {p.ribbons.map((r) => <Ribbon key={r} label={r} />)}
             </div>
           )}
-          <h1 className="text-h3 font-bold uppercase md:text-h1">{p.name}</h1>
+          <h1 className="mt-1 font-display text-[2.25rem] font-bold uppercase leading-[1.05] md:text-[2.75rem]">{p.name}</h1>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
-            <span className={`text-h3 font-semibold ${d.compareAtPrice ? "text-brand-text" : ""}`}>{d.price}</span>
+            <span className={`font-display text-[2rem] font-bold leading-none ${d.compareAtPrice ? "text-brand-text" : ""}`}>{d.price}</span>
             {d.compareAtPrice && (
-              <span className="text-base text-muted-foreground line-through">
+              <span className="font-display text-xl text-muted-foreground line-through">
                 <span className="sr-only">Was </span>{d.compareAtPrice}
               </span>
             )}
@@ -115,31 +242,78 @@ export default function ProductDetailView(props: { initial?: ProductDetail | nul
           </div>
           {p.discountNames.length > 0 && <p className="mt-1 text-sm font-medium text-brand-text">{p.discountNames.join(" · ")}</p>}
 
-          <div className="mt-6">
-            <OptionPicker detail={d} showQuantity />
+          <div className="mt-7">
+            <OptionPicker detail={d} appearance="design" />
           </div>
-
-          {p.descriptionHtml && (
-            <div
-              className="mt-10 border-t border-border pt-6 text-base leading-7 text-foreground [&_p+p]:mt-3 [&_strong]:font-semibold"
-              dangerouslySetInnerHTML={{ __html: p.descriptionHtml }}
-            />
-          )}
-          {p.infoSections.length > 0 && (
-            <div className="mt-6 border-t border-border">
-              {p.infoSections.map((s) => (
-                <details key={s.title} className="group border-b border-border">
-                  <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-semibold [&::-webkit-details-marker]:hidden">
-                    {s.title}
-                    <svg className="transition-transform group-open:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                  </summary>
-                  <div className="pb-5 text-sm leading-6 text-muted-foreground" dangerouslySetInnerHTML={{ __html: s.html }} />
-                </details>
-              ))}
-            </div>
-          )}
         </div>
       </div>
+
+      {perks.length > 0 && (
+        <ul className="mt-10 grid gap-3 md:mt-14 md:grid-cols-3 md:gap-4" aria-label="Shopping perks">
+          {perks.map((k) => (
+            <li key={k.title} className="flex items-center gap-5 rounded-sm bg-card/60 px-6 py-5">
+              <Icon name={k.icon} />
+              <span>
+                <span className="block font-display text-lg font-semibold">{k.title}</span>
+                {k.text && <span className="block text-sm text-muted-foreground">{k.text}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {(p.descriptionHtml || features) && (
+        <section aria-labelledby="h-about" className="mt-12 grid gap-8 border-t border-border pt-10 md:grid-cols-2 md:gap-0">
+          <div className="md:border-r md:border-border md:pr-12">
+            <h2 id="h-about" className="text-[1.75rem] font-bold">About This Product</h2>
+            {p.descriptionHtml && (
+              <div className="mt-4 text-base leading-7 text-muted-foreground [&_p+p]:mt-3 [&_strong]:font-semibold" dangerouslySetInnerHTML={{ __html: p.descriptionHtml }} />
+            )}
+          </div>
+          {features && (
+            <ul className="flex flex-col justify-center gap-4 md:pl-12" aria-label={features.title}>
+              {lines(features.html).map((l) => (
+                <li key={l} className="flex items-center gap-4 text-base text-muted-foreground">
+                  <span className="text-foreground"><Icon name="check" size={22} /></span>
+                  {l}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {details.length > 0 && (
+        <section aria-labelledby="h-details" className="mt-12 border-t border-border pt-10">
+          <h2 id="h-details" className="text-[1.75rem] font-bold">Product Details</h2>
+          <dl className="mt-4 max-w-2xl">
+            {details.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 border-b border-border py-2.5 text-base md:grid-cols-[12rem_1fr]">
+                <dt className="text-foreground">{k}</dt>
+                <dd className="text-muted-foreground">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {recs.length > 0 && (
+        <section aria-labelledby="h-recs" className="mt-12 border-t border-border pt-10">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="h-recs" className="text-[1.75rem] font-bold md:text-[2rem]">You Might Also Like</h2>
+            <a href={props.mainCategory ? `/category/${props.mainCategory.slug}` : "/shop"} className="font-display text-base font-semibold text-foreground no-underline hover:underline md:text-lg">View All</a>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
+            {recs.map((r, i) => (
+              <ProductTile key={r.id} product={r} index={i} list="recommendations" page="product" categorySlug={props.mainCategory?.slug} sizes="(min-width: 768px) 23vw, 50vw" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {fullscreen && gallery.length > 0 && (
+        <Lightbox urls={gallery} index={index} alt={p.name} onIndex={step} onClose={() => setFullscreen(false)} />
+      )}
     </div>
   );
 }

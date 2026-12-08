@@ -13,6 +13,10 @@
 //
 // Price, name, gallery, description, and layout stay yours — render d.price / d.compareAtPrice /
 // d.pricePerUnit beside this (the range until every option is picked, then the variant's price).
+//
+// Jasmine (plan 07): `appearance="design"` restyles the same controls to the product-page design —
+// "Color: <picked name>" legends, large round swatches, a 5-column size grid, a tall Add to Cart with
+// the bag icon. Classes only; the gating, modifiers, plans, notify-me and errors are unchanged.
 import { useState } from "react";
 import { ONE_TIME_PLAN, type UseProductDetail } from "../../hooks/storefront/useProductDetail";
 
@@ -20,33 +24,52 @@ export default function OptionPicker({
   detail: d,
   showQuantity = false,
   onAdded,
+  appearance = "kit",
 }: {
   detail: UseProductDetail;
   /** The PDP shows a quantity stepper; a tile picker adds one. */
   showQuantity?: boolean;
   /** Called after a successful add (a tile picker closes itself here). */
   onAdded?: () => void;
+  /** "design": the Jasmine product-page look (plan 07); default: the kit's. */
+  appearance?: "kit" | "design";
 }) {
   if (!d.product) return null;
-  const legend = "mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground";
+  const design = appearance === "design";
+  const legend = design
+    ? "mb-3 font-display text-lg font-semibold"
+    : "mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground";
+  const swatch = (selected: boolean) =>
+    design
+      ? `h-10 w-10 rounded-full border border-border ring-offset-2 ring-offset-background disabled:opacity-30 ${selected ? "ring-2 ring-foreground" : ""}`
+      : `h-8 w-8 rounded-full border-2 disabled:opacity-30 ${selected ? "border-foreground" : "border-border"}`;
+  const pill = (selected: boolean) =>
+    design
+      ? `h-12 rounded-sm border font-display text-lg font-semibold disabled:line-through disabled:opacity-40 ${selected ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:border-foreground"}`
+      : `rounded-control border px-3 py-1 text-sm disabled:line-through disabled:opacity-40 ${selected ? "border-foreground bg-foreground text-background" : "border-border"}`;
   return (
-    <div className="flex flex-col gap-3">
+    <div className={`flex flex-col ${design ? "gap-6" : "gap-3"}`}>
       {d.optionGroups.map((g) => (
         <fieldset key={g.id}>
-          <legend className={legend}>{g.name}</legend>
-          <div className="flex flex-wrap gap-1.5">
+          <legend className={legend}>
+            {g.name}
+            {design && g.isColor && g.choices.some((c) => c.selected) && (
+              <>: <span className="font-sans text-base font-normal text-muted-foreground">{g.choices.find((c) => c.selected)?.name}</span></>
+            )}
+          </legend>
+          <div className={design && !g.isColor ? "grid grid-cols-5 gap-2" : design ? "flex flex-wrap gap-4" : "flex flex-wrap gap-1.5"}>
             {g.choices.map((c) => {
               // unavailable = sold out with the other picks, or no variant has this combination
               const unavailable = !c.inStock || !c.exists;
               return g.isColor && c.colorCode ? (
                 <button key={c.choiceId} type="button" aria-label={c.name} title={unavailable ? `${c.name} (unavailable)` : c.name} aria-pressed={c.selected}
                   disabled={unavailable} onClick={() => d.selectOption(g.id, c.choiceId)}
-                  className={`h-8 w-8 rounded-full border-2 disabled:opacity-30 ${c.selected ? "border-foreground" : "border-border"}`}
+                  className={swatch(c.selected)}
                   style={{ backgroundColor: c.colorCode }} />
               ) : (
                 <button key={c.choiceId} type="button" aria-pressed={c.selected} disabled={unavailable}
                   onClick={() => d.selectOption(g.id, c.choiceId)}
-                  className={`rounded-control border px-3 py-1 text-sm disabled:line-through disabled:opacity-40 ${c.selected ? "border-foreground bg-foreground text-background" : "border-border"}`}>
+                  className={pill(c.selected)}>
                   {c.name}
                 </button>
               );
@@ -127,16 +150,25 @@ export default function OptionPicker({
           type="button"
           disabled={!d.canAdd || d.adding}
           onClick={() => d.add().then(() => onAdded?.()).catch(() => {})}
-          className="flex-1 rounded-control bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          className={
+            design
+              ? "flex min-h-14 flex-1 items-center justify-center gap-3 rounded-sm bg-primary font-display text-xl font-semibold text-primary-foreground hover:bg-hover disabled:opacity-50 disabled:hover:bg-primary"
+              : "flex-1 rounded-control bg-primary py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          }
         >
-          {d.adding ? "Adding…" : d.isPreorder ? "Pre-order" : "Add to cart"}
+          {design && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            </svg>
+          )}
+          {d.adding ? "Adding…" : d.isPreorder ? "Pre-order" : design ? "Add to Cart" : "Add to cart"}
         </button>
       </div>
       {d.remaining !== null && d.remaining > 0 && d.remaining <= 10 && d.canAdd && !d.isPreorder && (
         <p className="text-xs text-muted-foreground">Only {d.remaining} left in stock</p>
       )}
       {d.isPreorder && d.preorderMessage && <p className="text-xs text-muted-foreground">{d.preorderMessage}</p>}
-      {d.blockedReason && !d.canAdd && <p className="text-xs text-muted-foreground">{d.blockedReason}</p>}
+      {d.blockedReason && !d.canAdd && <p className={design ? "-mt-3 text-sm text-muted-foreground" : "text-xs text-muted-foreground"}>{d.blockedReason}</p>}
       {d.canNotify && <NotifyMe detail={d} />}
       {d.error && <p className="text-xs text-destructive">{d.error}</p>}
     </div>
