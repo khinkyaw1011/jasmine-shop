@@ -1,6 +1,6 @@
 # 05 · Home page on real Wix data, matched to the design, with click tracking
 
-Status: approved
+Status: done
 
 Request: "switch the home from placehoder data to real wix data following our data plan and the storefront part of the wix headless kit skill. The page should skill match the attached design exactly (@/prompts/prompt-accests/wix-home.png).Track product and promotion clicks with the postHog instructment product analysis skill."
 
@@ -106,9 +106,9 @@ Who owns what:
 3. [x] **Type and chrome**: `--font-display` and `--color-promo` in `global.css`; header and footer in `SiteLayout.astro`. (check: `npm run check`; header and footer screenshots at 1440px and 390px.) Commit.
 4. [x] **QuickAdd icon appearance** plus the `HomeProductRow` tile. (check: `npm run check`; on the preview, the bag on a tile opens the picker, and an add lands in the cart drawer.) Commit.
 5. [x] **Home page**: rewrite `index.astro` with the sections above, plus `HomeCarousel.tsx`. (check: `npm run check`, `npm run build`; no hard-coded product, price or copy except headings and the empty and error states.) Commit.
-6. [ ] **Tracking**: `product_clicked` and `promotion_clicked`, and `.posthog-events.json`. (check: on the preview, Playwright spies on `window.posthog.capture` (with the bot filter defeated per the skill), clicks a New Arrivals tile, a Popular tile, the hero and the banner, and prints the captured events and properties; and the requests to the PostHog host return 200.) Commit.
-7. [ ] **Verify against the design**: preview screenshots of `/` at 1440px and 390px beside `wix-home.png`; `/shop` and one product page at 1440px for the font and chrome. Check no overflow and no page errors, the carousel buttons and dots, and that the View All links resolve.
-8. [ ] **Close out**: Result, status done, readme.
+6. [x] **Tracking**: `product_clicked` and `promotion_clicked`, and `.posthog-events.json`. (check: on the preview, Playwright spies on `window.posthog.capture` (with the bot filter defeated per the skill), clicks a New Arrivals tile, a Popular tile, the hero and the banner, and prints the captured events and properties; and the requests to the PostHog host return 200.) Commit.
+7. [x] **Verify against the design**: preview screenshots of `/` at 1440px and 390px beside `wix-home.png`; `/shop` and one product page at 1440px for the font and chrome. Check no overflow and no page errors, the carousel buttons and dots, and that the View All links resolve.
+8. [x] **Close out**: Result, status done, readme.
 
 ## Files
 
@@ -149,4 +149,26 @@ Who owns what:
 
 ## Result
 
-_To be filled in at close-out._
+Done on 2026-12-08.
+
+- The home page reads only Wix data:
+  - hero and banner: Wix CMS `HomePromos` rows joined to their Wix Stores products;
+  - Shop by Category: the 5 sports under Sports;
+  - New Arrivals: 3 shoes; Popular Right Now: 4 shoes;
+  - Members Get More: the 2 perk rows.
+  The section order and layout follow `wix-home.png`.
+- Tracking was verified on the preview. A Playwright spy on `window.posthog.capture` (bot filter defeated) captured:
+  - `product_clicked` with `list: new_arrivals` and with `list: popular`;
+  - `promotion_clicked` with `placement: hero` and with `placement: banner`.
+  All four were sent with `sendBeacon`, carried no PII, and every PostHog POST returned 200.
+- Deviation: the home islands hydrate with `client:load`, not `client:visible`. The first test run showed that a click on Popular before it hydrated navigated without sending the event.
+- Checks:
+  - the carousel arrows and dots move the slides;
+  - the View All links return 200;
+  - no horizontal overflow at 1440px or 390px, and no page errors;
+  - the bag on a tile opens the kit picker. Summit High has the optional Design code field, so its picker sends the shopper to the product page.
+- `npm run check` and `npm run build` pass.
+- Still the owner's to do:
+  - set the $100 free-shipping rule;
+  - keep the "Limited collection" copy true;
+  - check the two events in PostHog Activity.

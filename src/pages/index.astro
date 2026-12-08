@@ -144,7 +144,7 @@ const section = "mx-auto max-w-[1440px] px-5 md:px-10";
 
   {bannerSlides.length > 0 && (
     <div class={`${section} pt-14 md:pt-20`}>
-      <HomeCarousel client:visible slides={bannerSlides} placement="banner" />
+      <HomeCarousel client:load slides={bannerSlides} placement="banner" />
     </div>
   )}
 
@@ -160,7 +160,7 @@ const section = "mx-auto max-w-[1440px] px-5 md:px-10";
         ) : popular.length === 0 ? (
           <p class="text-muted-foreground">Check back soon.</p>
         ) : (
-          <HomeProductRow client:visible products={popular} list="popular" columns={4} />
+          <HomeProductRow client:load products={popular} list="popular" columns={4} />
         )}
       </div>
     </section>

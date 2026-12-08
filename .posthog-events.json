@@ -10,5 +10,7 @@
   { "event_name": "user_signed_up", "event_description": "A visitor created a member account successfully.", "file": "src/wix/members/member-store.ts" },
   { "event_name": "auth_failed", "event_description": "A sign-in, sign-up or verification attempt was refused, with the Wix error code.", "file": "src/wix/members/member-store.ts" },
   { "event_name": "email_verification_required", "event_description": "Sign-in or sign-up paused for an email verification code.", "file": "src/wix/members/member-store.ts" },
-  { "event_name": "user_logged_out", "event_description": "A signed-in member logged out.", "file": "src/wix/members/member-store.ts" }
+  { "event_name": "user_logged_out", "event_description": "A signed-in member logged out.", "file": "src/wix/members/member-store.ts" },
+  { "event_name": "product_clicked", "event_description": "A shopper clicked a product tile on the home page (New Arrivals or Popular Right Now), with the list and position.", "file": "src/components/home/HomeProductRow.tsx" },
+  { "event_name": "promotion_clicked", "event_description": "A shopper clicked a home promotion (hero or banner slide from Wix CMS HomePromos), with placement and position.", "file": "src/components/home/HomeCarousel.tsx" }
 ]
