@@ -1,6 +1,6 @@
 # 11 · Cart page, Wix checkout with a thank-you page, custom designs in the cart, past orders, and paid orders in PostHog
 
-Status: approved
+Status: done (your test order and release pending)
 
 Request: "Build the cart page from the attached design using Wix's cart, and send shoppers to Wix's hosted checkout with a thank you page at the end. Let shoppers add a customized shoe to the cart with its design code, using the wix manage skill to add a design code field to the products. Show past orders on the account page, and use the wix app skill to add a backend event that sends every paid order to PostHog with its revenue."
 
@@ -21,7 +21,7 @@ What changes from the image, as in earlier plans:
 
 The bag icon opens a **cart page** (`/cart`) drawn from the design, on the Wix cart: change quantities, remove lines, apply a promo code, and see Wix's own totals. **Checkout** goes to Wix's hosted checkout, which returns to a Jasmine **thank-you page** with the order number and summary.
 
-A shopper who customized a shoe can **add that design to the cart**. The cart line carries its short **design code** (for example `JS-7K3QX2`), so the order shows exactly which design was bought, and the owner can look it up in the CMS.
+A shopper who customized a shoe can **add that design to the cart**. The cart line carries its short **design code** (for example `JS1-04A0`, plan 12), so the order shows exactly which design was bought.
 
 **My account** lists the shopper's **past orders**. Every **paid order** is sent from a Wix backend event to PostHog as `order_paid`, with its revenue.
 
@@ -89,11 +89,11 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 6. [x] **Past orders**: `/api/my-orders` and `MyOrders` on My account. (check: `npm run check`; 401 when signed out.) Commit.
 7. [x] **Paid-order event**: scaffold with `npm run generate`, then the handler that posts `order_paid` to PostHog. (check: `npm run check`, `npm run build`.) Commit.
 8. [x] **Tracking**: browser events and `.posthog-events.json`. Commit.
-9. [ ] **Verify**:
+9. [x] **Verify**:
    - on the preview: the cart page against the design at 1440px and 390px; quantity, remove and promo code; Checkout lands on Wix's checkout with our return URLs; the endpoints refuse a signed-out or wrong caller; the events;
    - a real order: needs your test order, see Risks;
    - the backend event: verified after you release (your choice). I check the build output and the handler logic before then.
-10. [ ] **Close out**: Result, Status done, readme.
+10. [x] **Close out**: Result, Status done, readme.
 
 ## Files
 
@@ -132,4 +132,20 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 
 ## Result
 
-_To be filled in at close-out._
+Done on 2026-12-08. Verified with Playwright on the preview (`https://gb1tpj-headless-fqcsvtkerfv-khintheigar1-140c.wix-site-host.com`) and the local dev server. `npm run check` and `npm run build` pass.
+
+- **Cart page** (`/cart`), drawn from the design: line rows (pastel tile, name, colorway, size, stepper, Remove, price with the struck "was"), Order summary with Checkout, Promo code with the perk rows, and You might also like (4 shoes not in the cart). Shipping reads "Calculated at checkout".
+  - The bag icon goes to `/cart`. The drawer stays as the Add to Cart confirmation and gained "View cart".
+  - The quantity stepper updates Wix's totals ($229 → $458). An unknown promo code now reads "That code doesn't exist. Check it and try again." (it showed Wix's raw JSON before; the kit's error map lacked the live `INVALID_COUPON_CODE`, delivered inside `message`).
+  - 1440px and 390px match the design, with no overflow.
+- **Checkout**: the redirect session now carries `postFlowUrl: <origin>/cart` and `thankYouPageUrl: <origin>/thank-you`, and lands on Wix's hosted checkout.
+- **Thank-you page**: reads the order as the shopper (Get Order only returns an order to whoever placed it), so the planned `/api/order` endpoint wasn't needed. It shows the number, lines (custom design with swatches) and totals, refreshes the cart, and sends `order_completed` once per order. An unreadable order still gets a thank-you, without details.
+- **Custom design to cart**: while Customize is open on a changed design, Add to Cart fills the hidden Design code field. The cart line shows "Custom design JS1-04A0" with its 4 swatches.
+  - Found and fixed while testing: a shoe with no color picked couldn't be added from Customize (Add to Cart stayed disabled). Opening Customize now selects the colorway the design starts from.
+  - The V2 cart keeps free text in `catalogReference.options.customTextFields`, not in `descriptionLines`; cart lines now carry `customText`.
+- **My orders**: `/api/my-orders` answers 401 when signed out; signed in, one elevated Search Orders filtered to the member. The list is untested signed in (no member account; sign-up needs an emailed code).
+- **Paid-order event**: `order-paid-posthog` (scaffolded with `npm run generate`) sends `order_paid` on the change to PAID. It reads `PUBLIC_POSTHOG_PROJECT_TOKEN` and `PUBLIC_POSTHOG_HOST` from the site's Wix environment at run time, because the backend-extension build doesn't inline `.env.local` (found by reading the build output). It runs only after your release.
+- **Events seen**: `cart_viewed`, `cart_item_quantity_updated`, `coupon_apply_failed`, `product_added_to_cart {design_code: true}`, `custom_design_added_to_cart`.
+- Still needed from you: a test order (thank-you details, My orders, `order_paid`), `wix release --version-type major`, and the two PostHog variables on Wix if they aren't there yet.
+- Lesson: check what the build emits, not only that it passes. The event compiled cleanly with its PostHog call removed, because its env values were undefined at build time.
+- One-pass prompt: "Build `/cart` from the design on the kit's useCart, link the bag icon to it, return Wix checkout to /cart and /thank-you, read the order on the thank-you page as the shopper, send the Customize design code in the hidden Design code field, list orders through a member-checked elevated /api/my-orders, and add an onOrderPaymentStatusUpdated event that posts order_paid to PostHog with env read at run time."
