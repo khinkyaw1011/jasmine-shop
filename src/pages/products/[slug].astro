@@ -4,7 +4,8 @@
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ProductDetailView from "../../components/storefront/ProductDetailView";
 import { fetchProductBySlug, fetchProductsByCategory, fetchProducts, fetchCategories } from "../../wix/storefront/catalog";
-import { queryItems } from "../../wix/cms/items";
+import { queryItems, getItemById } from "../../wix/cms/items";
+import { toShoeModel } from "../../components/storefront/shoe-model";
 import type { Category, ProductSummary } from "../../wix/storefront/types";
 import type { Perk } from "../../components/storefront/ProductDetailView";
 import { WIX_APPS } from "@wix/essentials";
@@ -63,7 +64,7 @@ const main = own.find((c) => sports && c.parentId === sports.id) ?? own.find((c)
 const crumbs: { slug: string; name: string }[] = [];
 for (let c: Category | undefined = main ?? undefined; c; c = categories.find((x) => x.id === c!.parentId)) crumbs.unshift({ slug: c.slug, name: c.name });
 const str = (v: unknown) => (typeof v === "string" ? v : "");
-const [perkRes, relatedRes, fillRes] = await Promise.allSettled([
+const [perkRes, relatedRes, fillRes, modelRes] = await Promise.allSettled([
   queryItems("HomePromos", {
     filters: [{ field: "active", op: "eq", value: true }, { field: "placement", op: "eq", value: "perk" }],
     sort: [{ field: "order", direction: "asc" }],
@@ -71,7 +72,10 @@ const [perkRes, relatedRes, fillRes] = await Promise.allSettled([
   }),
   main ? fetchProductsByCategory(main.id, { limit: 5 }) : Promise.resolve([] as ProductSummary[]),
   fetchProducts({ limit: 8 }),
+  // Plan 09: the shoe's 3D model row (row id = product id); none → the 3D controls stay disabled.
+  getItemById("ProductModels", product.id),
 ]);
+const model = modelRes.status === "fulfilled" ? toShoeModel(modelRes.value as Record<string, unknown> | null) : null;
 const perks: Perk[] =
   perkRes.status === "fulfilled"
     ? perkRes.value.items.filter((r) => str(r.title)).map((r) => ({ title: str(r.title), text: str(r.text), icon: str(r.icon) }))
@@ -91,5 +95,6 @@ for (const p of [...(relatedRes.status === "fulfilled" ? relatedRes.value : []),
     recommendations={recommendations}
     mainCategory={main ? { slug: main.slug, name: main.name } : null}
     crumbs={crumbs}
+    model={model}
   />
 </SiteLayout>

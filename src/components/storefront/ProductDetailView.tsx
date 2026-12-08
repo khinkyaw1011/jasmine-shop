@@ -1,7 +1,7 @@
 // The product page (plan 07, design `wix-details.png`). Selection, variant resolution and the add
 // live in the kit's useProductDetail; this file is layout. Everything shown comes from Wix Stores
 // (product, gallery, options, info sections, recommendations) or Wix CMS (the perk rows), except the
-// "Secure Checkout" perk (true of Wix checkout) and the 3D controls, shown disabled until the 3D plan.
+// "Secure Checkout" perk (true of Wix checkout) and the 3D controls (plan 09: enabled when the shoe has a ProductModels row).
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useProductDetail } from "../../hooks/storefront/useProductDetail";
@@ -11,6 +11,7 @@ import { Ribbon } from "./ProductCard";
 import { imgAttrs } from "../../wix/media";
 import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
 import { track } from "../../lib/analytics";
+import type { ShoeModel } from "./shoe-model";
 
 export interface Perk {
   title: string;
@@ -96,6 +97,8 @@ export default function ProductDetailView(props: {
   mainCategory?: { slug: string; name: string } | null;
   /** The main category's path, top-level first (built by the page from the visible categories). */
   crumbs?: { slug: string; name: string }[];
+  /** The shoe's 3D model (plan 09); null → the 3D controls stay disabled. */
+  model?: ShoeModel | null;
 }) {
   // Hooks first, branches after.
   const d = useProductDetail(props);
@@ -163,6 +166,7 @@ export default function ProductDetailView(props: {
   ].filter((r): r is [string, string] => !!r[1]);
   const perks: Perk[] = props.perks?.length ? [...props.perks, { title: "Secure Checkout", text: "Checkout secured by Wix", icon: "lock" }] : [];
   const recs = props.recommendations ?? [];
+  const has3D = !!props.model;
   const thumbBtn = "aspect-square w-12 shrink-0 overflow-hidden rounded-sm border bg-surface md:w-full";
 
   return (
@@ -188,8 +192,8 @@ export default function ProductDetailView(props: {
                 <button type="button" onClick={() => step(index + 1)} aria-label="Next photo" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-card shadow-sm hover:bg-secondary"><Icon name="next" size={18} /></button>
               </>
             )}
-            <button type="button" disabled title="Coming soon" aria-label="3D view — coming soon"
-              className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold opacity-60 shadow-sm">
+            <button type="button" disabled={!has3D} title={has3D ? undefined : "Coming soon"} aria-label={has3D ? "View in 3D" : "3D view — coming soon"}
+              className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-base font-semibold shadow-sm ${has3D ? "hover:bg-secondary" : "opacity-60"}`}>
               <Icon name="cube" size={18} /> 3D
             </button>
           </div>
@@ -205,8 +209,8 @@ export default function ProductDetailView(props: {
                   </button>
                 );
               })}
-            <button type="button" role="listitem" disabled title="Coming soon" aria-label="3D view — coming soon"
-              className={`${thumbBtn} flex flex-col items-center justify-center gap-1 border-border text-muted-foreground opacity-60`}>
+            <button type="button" role="listitem" disabled={!has3D} title={has3D ? undefined : "Coming soon"} aria-label={has3D ? "View in 3D" : "3D view — coming soon"}
+              className={`${thumbBtn} flex flex-col items-center justify-center gap-1 border-border ${has3D ? "text-foreground hover:bg-secondary" : "text-muted-foreground opacity-60"}`}>
               <Icon name="cube" size={22} />
               <span className="font-display text-sm font-semibold">3D</span>
             </button>
