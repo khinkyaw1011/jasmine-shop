@@ -6,6 +6,7 @@
 // the same shape — one React component that nests RequireAuth around the view.
 import RequireAuth from "./RequireAuth";
 import AccountView from "./AccountView";
+import MyDesigns from "./MyDesigns";
 
 export default function AccountPage() {
   return (
@@ -22,6 +23,8 @@ export default function AccountPage() {
       }
     >
       <AccountView />
+      {/* Plan 10: the shopper's saved Customize designs. */}
+      <MyDesigns />
     </RequireAuth>
   );
 }

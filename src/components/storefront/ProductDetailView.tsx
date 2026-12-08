@@ -14,7 +14,7 @@ import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
 import { captureError, track } from "../../lib/analytics";
 import { nodeColors, type ShoeModel } from "./shoe-model";
 import type { ViewerFailure } from "./ShoeViewer";
-import { designNodeColors, startColors, type PartColors } from "./customize-parts";
+import { designNodeColors, fromStored, startColors, type PartColors } from "./customize-parts";
 import type { DesignInput } from "../../lib/saved-designs";
 import type { SwatchKind } from "./CustomizePanel";
 
@@ -193,8 +193,37 @@ export default function ProductDetailView(props: {
   useEffect(() => {
     if (restored.current || !d.product || !props.model) return;
     const params = new URLSearchParams(window.location.search);
-    if (!params.has("customize")) return;
+    const designId = params.get("design");
+    if (!params.has("customize") && !designId) return;
     restored.current = true;
+    const clearParams = () => {
+      params.delete("customize");
+      params.delete("design");
+      history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
+    };
+    if (designId) {
+      // A saved design (My designs → Open): read it with the shopper's session (author-only).
+      void import("../../lib/saved-designs").then(async (m) => {
+        try {
+          const saved = await m.getMyDesign(designId);
+          if (!saved || saved.productId !== d.product!.id) {
+            setCustomizeNote(member.loggedIn || saved ? "That design isn't available for this shoe." : "Sign in to open your saved design.");
+          } else {
+            const { colors, dropped } = fromStored(props.model!, saved.colors);
+            touched.current = new Set(Object.keys(colors));
+            setDraft({ ...start, ...colors });
+            setDesignTitle(saved.title);
+            setSavedId(saved.id);
+            if (dropped) setCustomizeNote("Some parts of this design no longer exist on the shoe, so they use the picked color.");
+          }
+        } catch (e) {
+          setCustomizeNote("Your saved design couldn't be opened. Try again from My designs.");
+        }
+        openFromLink();
+        clearParams();
+      });
+      return;
+    }
     void import("../../lib/saved-designs").then((m) => {
       const stash = m.takeDraft(d.product!.slug);
       if (stash) {
@@ -204,8 +233,7 @@ export default function ProductDetailView(props: {
         setSavedId(stash.savedId);
       }
       openFromLink();
-      params.delete("customize");
-      history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
+      clearParams();
     });
   }, [d.product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // One viewer session per open (tracking): when it opened, and whether the shopper turned or zoomed it.
