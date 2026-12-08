@@ -8,8 +8,8 @@ export interface ShoeModel {
   rotateYDegrees: number;
   /** The colorway the model's own textures were made from (its fallback preset). */
   madeFromColor: string;
-  /** Mesh node → recolorable zone. */
-  parts: { node: string; zone: string }[];
+  /** Mesh node → recolorable zone, with its readable label (Customize, plan 10). */
+  parts: { node: string; zone: string; label: string }[];
   /** Per Color choice: zone → hex. */
   presets: { choiceId: string; color: string; zones: Record<string, string> }[];
 }
@@ -17,9 +17,9 @@ export interface ShoeModel {
 /** A ProductModels row → ShoeModel, or null when the row is missing or malformed. */
 export function toShoeModel(row: Record<string, unknown> | null): ShoeModel | null {
   if (!row || typeof row.modelUrl !== "string" || !Array.isArray(row.parts) || !Array.isArray(row.presets)) return null;
-  const parts = (row.parts as { node?: unknown; zone?: unknown }[])
+  const parts = (row.parts as { node?: unknown; zone?: unknown; label?: unknown }[])
     .filter((p) => typeof p?.node === "string" && typeof p?.zone === "string")
-    .map((p) => ({ node: p.node as string, zone: p.zone as string }));
+    .map((p) => ({ node: p.node as string, zone: p.zone as string, label: typeof p.label === "string" && p.label ? p.label : (p.zone as string) }));
   const presets = (row.presets as { choiceId?: unknown; color?: unknown; zones?: unknown }[])
     .filter((p) => typeof p?.choiceId === "string" && p.zones && typeof p.zones === "object")
     .map((p) => ({ choiceId: p.choiceId as string, color: String(p.color ?? ""), zones: p.zones as Record<string, string> }));
