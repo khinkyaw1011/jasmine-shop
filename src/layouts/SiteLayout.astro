@@ -33,11 +33,13 @@ try {
   /* chrome renders without category links */
 }
 
-// Planned sections, shown but not linked until their own plans ship.
-const comingSoon = ["Customize", "Membership"];
+// Nav as in the designs (plan 05): the category links, then Customize (not built yet: shown, not
+// linked) and Membership (the account page, which asks a visitor to sign in).
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(href + "/");
 const year = new Date().getFullYear();
+const navLink = (active: boolean) =>
+  ["font-display text-[0.9375rem] font-semibold uppercase tracking-wide no-underline transition-colors", active ? "text-foreground" : "text-muted-foreground hover:text-foreground"];
 ---
 
 <!doctype html>
@@ -53,29 +55,18 @@ const year = new Date().getFullYear();
   </head>
   <body class="min-h-dvh">
     <header class="sticky top-0 z-40 border-b border-border bg-background">
-      <div class="mx-auto flex h-16 max-w-[1440px] items-center gap-8 px-5 md:px-10">
-        <a href="/" class="wordmark text-[1.375rem] text-foreground no-underline md:text-[1.75rem]" aria-label="Jasmine home">Jasmine</a>
+      <div class="mx-auto grid h-16 max-w-[1440px] grid-cols-[1fr_auto] items-center gap-6 px-5 md:grid-cols-[1fr_auto_1fr] md:px-10">
+        <a href="/" class="wordmark justify-self-start text-[1.375rem] text-foreground no-underline md:text-[1.75rem]" aria-label="Jasmine home">Jasmine</a>
 
-        <nav aria-label="Main" class="hidden flex-1 items-center gap-7 md:flex">
-          <a
-            href="/shop"
-            class:list={["text-[0.8125rem] font-semibold uppercase tracking-wide no-underline", isActive("/shop") ? "text-foreground underline underline-offset-8 decoration-2" : "text-foreground/80 hover:text-foreground"]}
-          >Shop all</a>
+        <nav aria-label="Main" class="hidden items-center gap-9 md:flex">
           {navCategories.map((c) => (
-            <a
-              href={`/category/${c.slug}`}
-              class:list={["text-[0.8125rem] font-semibold uppercase tracking-wide no-underline", isActive(`/category/${c.slug}`) ? "text-foreground underline underline-offset-8 decoration-2" : "text-foreground/80 hover:text-foreground"]}
-            >{c.name}</a>
+            <a href={`/category/${c.slug}`} class:list={navLink(isActive(`/category/${c.slug}`))} aria-current={isActive(`/category/${c.slug}`) ? "page" : undefined}>{c.name}</a>
           ))}
-          {comingSoon.map((label) => (
-            <span class="flex items-center gap-1.5 text-[0.8125rem] font-semibold uppercase tracking-wide text-muted-foreground" title="Coming soon">
-              {label}
-              <span class="rounded-sm bg-secondary px-1.5 py-0.5 text-[0.625rem] font-semibold normal-case tracking-normal">Soon</span>
-            </span>
-          ))}
+          <span class="font-display text-[0.9375rem] font-semibold uppercase tracking-wide text-muted-foreground/70" title="Coming soon">Customize</span>
+          <a href="/account" class:list={navLink(isActive("/account"))} aria-current={isActive("/account") ? "page" : undefined}>Membership</a>
         </nav>
 
-        <div class="ml-auto flex items-center gap-3">
+        <div class="flex items-center gap-3 justify-self-end">
           <CartButton client:only="react" />
           <AccountButton client:only="react" />
           <details class="group md:hidden">
@@ -84,17 +75,15 @@ const year = new Date().getFullYear();
               <svg class="hidden group-open:block" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </summary>
             <nav aria-label="Mobile" class="absolute inset-x-0 top-16 border-b border-border bg-background px-5 pb-6 pt-2">
-              <a href="/shop" class="block border-b border-border py-3.5 text-sm font-semibold uppercase tracking-wide no-underline">Shop all</a>
+              <a href="/shop" class="block border-b border-border py-3.5 font-display text-base font-semibold uppercase tracking-wide no-underline">Shop all</a>
               {navCategories.map((c) => (
-                <a href={`/category/${c.slug}`} class="block border-b border-border py-3.5 text-sm font-semibold uppercase tracking-wide no-underline">{c.name}</a>
+                <a href={`/category/${c.slug}`} class="block border-b border-border py-3.5 font-display text-base font-semibold uppercase tracking-wide no-underline">{c.name}</a>
               ))}
-              {comingSoon.map((label) => (
-                <span class="flex items-center justify-between border-b border-border py-3.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  {label}<span class="text-xs font-medium normal-case tracking-normal">Coming soon</span>
-                </span>
-              ))}
-              <a href="/account" class="block border-b border-border py-3.5 text-sm font-semibold uppercase tracking-wide no-underline">Account</a>
-              <a href="/about" class="block py-3.5 text-sm font-semibold uppercase tracking-wide no-underline">Our story</a>
+              <span class="flex items-center justify-between border-b border-border py-3.5 font-display text-base font-semibold uppercase tracking-wide text-muted-foreground">
+                Customize<span class="font-sans text-xs font-medium normal-case tracking-normal">Coming soon</span>
+              </span>
+              <a href="/account" class="block border-b border-border py-3.5 font-display text-base font-semibold uppercase tracking-wide no-underline">Membership</a>
+              <a href="/about" class="block py-3.5 font-display text-base font-semibold uppercase tracking-wide no-underline">Our story</a>
             </nav>
           </details>
         </div>
@@ -105,26 +94,30 @@ const year = new Date().getFullYear();
       <slot />
     </main>
 
-    <footer class="mt-24 bg-foreground text-background">
-      <div class="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-[2fr_1fr_1fr] md:px-10">
-        <div>
-          <p class="wordmark text-[2.5rem] md:text-5xl">Jasmine</p>
-          <p class="mt-4 max-w-xs text-sm text-background/70">Sneakers for men, women and kids</p>
+    {/* Footer in the design's layout (plan 05), real links only: no newsletter, social or support
+        pages until they exist (data plan gap 8). */}
+    <footer class="mt-24 border-t border-border">
+      <div class="mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:grid-cols-[2fr_1fr_1fr_1fr] md:px-10">
+        <div class="flex flex-col justify-between gap-4">
+          <a href="/" class="wordmark text-[2rem] text-foreground no-underline" aria-label="Jasmine home">Jasmine</a>
+          <p class="text-xs text-muted-foreground">© {year} Jasmine. All rights reserved.</p>
         </div>
         <nav aria-label="Shop">
-          <p class="mb-4 text-xs font-bold uppercase tracking-widest text-background/60">Shop</p>
-          <a href="/shop" class="mb-2.5 block text-sm text-background/90 no-underline hover:text-background">Shop all</a>
+          <p class="mb-3 font-display text-base font-semibold">Shop</p>
+          <a href="/shop" class="mb-2 block text-[0.8125rem] text-muted-foreground no-underline hover:text-foreground">Shop all</a>
           {navCategories.map((c) => (
-            <a href={`/category/${c.slug}`} class="mb-2.5 block text-sm text-background/90 no-underline hover:text-background">{c.name}</a>
+            <a href={`/category/${c.slug}`} class="mb-2 block text-[0.8125rem] text-muted-foreground no-underline hover:text-foreground">{c.name}</a>
           ))}
         </nav>
         <nav aria-label="Company">
-          <p class="mb-4 text-xs font-bold uppercase tracking-widest text-background/60">Jasmine</p>
-          <a href="/about" class="mb-2.5 block text-sm text-background/90 no-underline hover:text-background">Our story</a>
+          <p class="mb-3 font-display text-base font-semibold">Company</p>
+          <a href="/about" class="mb-2 block text-[0.8125rem] text-muted-foreground no-underline hover:text-foreground">Our story</a>
         </nav>
-      </div>
-      <div class="border-t border-background/15">
-        <p class="mx-auto max-w-[1440px] px-5 py-6 text-xs text-background/60 md:px-10">© {year} Jasmine. Powered and secured by Wix</p>
+        <nav aria-label="Account">
+          <p class="mb-3 font-display text-base font-semibold">Membership</p>
+          <a href="/account" class="mb-2 block text-[0.8125rem] text-muted-foreground no-underline hover:text-foreground">My account</a>
+          <a href="/signup" class="mb-2 block text-[0.8125rem] text-muted-foreground no-underline hover:text-foreground">Create account</a>
+        </nav>
       </div>
     </footer>
 
