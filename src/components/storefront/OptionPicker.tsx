@@ -19,7 +19,7 @@
 // the bag icon. An optional free-text field (Design code) moves under the button so the button
 // stays in the first screen on phones; a mandatory one stays above. Gating, plans, notify-me and
 // errors are unchanged.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ONE_TIME_PLAN, type UseProductDetail } from "../../hooks/storefront/useProductDetail";
 import { markAddSource } from "../../lib/add-source";
 
@@ -28,6 +28,7 @@ export default function OptionPicker({
   showQuantity = false,
   onAdded,
   appearance = "kit",
+  colorExtra,
 }: {
   detail: UseProductDetail;
   /** The PDP shows a quantity stepper; a tile picker adds one. */
@@ -36,6 +37,12 @@ export default function OptionPicker({
   onAdded?: () => void;
   /** "design": the Jasmine product-page look (plan 07); default: the kit's. */
   appearance?: "kit" | "design";
+  /**
+   * Plan 12 (design look): an extra swatch after the color choices ("Your design"), and what goes
+   * right under the color row (the Customize card). While `active`, the legend shows `legend`
+   * and no stock swatch is ringed.
+   */
+  colorExtra?: { swatch: ReactNode; active: boolean; legend?: string; below?: ReactNode };
 }) {
   if (!d.product) return null;
   const design = appearance === "design";
@@ -70,7 +77,9 @@ export default function OptionPicker({
         <fieldset key={g.id}>
           <legend className={legend}>
             {g.name}
-            {design && g.isColor && g.choices.some((c) => c.selected) && (
+            {design && g.isColor && colorExtra?.active && colorExtra.legend ? (
+              <>: <span className="font-sans text-base font-normal text-muted-foreground">{colorExtra.legend}</span></>
+            ) : design && g.isColor && g.choices.some((c) => c.selected) && (
               <>: <span className="font-sans text-base font-normal text-muted-foreground">{g.choices.find((c) => c.selected)?.name}</span></>
             )}
           </legend>
@@ -81,7 +90,7 @@ export default function OptionPicker({
               return g.isColor && c.colorCode ? (
                 <button key={c.choiceId} type="button" aria-label={c.name} title={unavailable ? `${c.name} (unavailable)` : c.name} aria-pressed={c.selected}
                   disabled={unavailable} onClick={() => d.selectOption(g.id, c.choiceId)}
-                  className={swatch(c.selected)}
+                  className={swatch(c.selected && !(design && colorExtra?.active))}
                   style={{ backgroundColor: c.colorCode }} />
               ) : (
                 <button key={c.choiceId} type="button" aria-pressed={c.selected} disabled={unavailable}
@@ -91,7 +100,9 @@ export default function OptionPicker({
                 </button>
               );
             })}
+            {design && g.isColor && colorExtra?.swatch}
           </div>
+          {design && g.isColor && colorExtra?.below}
         </fieldset>
       ))}
       {d.product.modifiers.filter((m) => m.type === "choices").map((m) => (

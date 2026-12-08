@@ -23,7 +23,7 @@ Customize looks and works like the screenshot. Since plan 10, the panel replaced
 ## Decisions
 
 - Decision: **parts are the model's zones** (Upper, Sole, Laces, Accent; each shoe shows only the zones it has: 2 to 4), as in the screenshot. This replaces plan 10's per-label rows (3 to 7). Each zone recolors all its meshes.
-- Decision: **one grid of 17 swatches**: first the zone's own color in the picked colorway ("Original"), then 16 named colors in the screenshot's order (dark red, off-white, beige, gray, black, red, orange, lime, dark green, teal, blue, navy, purple, pink, salmon, tan, brown), with the design system's values where it has them. The custom color picker goes, since the screenshot has none and a code can't describe it.
+- Decision: **one grid of 17 swatches**: first the zone's own color in the picked colorway ("Original"), then 16 named colors in the screenshot's order (off-white, sand, gray, black, red, orange, lime, green, teal, blue, navy, purple, pink, coral, tan, brown; the dark red in the screenshot is that shoe's Original), with the design system's values where it has them. The custom color picker goes, since the screenshot has none and a code can't describe it.
 - Decision: **the design code describes the design by itself**: `JS` + the colorway's number + `-` + one character per zone (Upper, Sole, Laces, Accent order; `0` = Original, `1`–`G` = the 16 colors). For example, `JS1-0A30` means: colorway 1, Upper original, Sole color 10, Laces color 3, Accent original. It fits the 20-character Design code field.
   - Anyone can add a design to the cart, signed in or not, with no save needed.
   - The owner can read any code back (the cart, the thank-you page and My orders will show its swatches; plan 11).
@@ -38,8 +38,8 @@ Customize looks and works like the screenshot. Since plan 10, the panel replaced
 
 ## Steps
 
-1. [ ] **Model**: zones, the 17-color palette, and code encode/decode in `customize-parts.ts` (plus stored designs). (check: a node script over the 12 models round-trips codes.) Commit.
-2. [ ] **Card and swatch**: the new Customize card under Color, the Your design swatch in the color row, and the buy column kept. (check: `npm run check`, `npm run build`.) Commit.
+1. [x] **Model**: zones, the 17-color palette, and code encode/decode in `customize-parts.ts` (plus stored designs). (check: a node script over the 12 models round-trips codes.) Commit.
+2. [x] **Card and swatch**: the new Customize card under Color, the Your design swatch in the color row, and the buy column kept. (check: `npm run check`, `npm run build`.) Commit.
 3. [ ] **Verify** on the preview at 1440px and 390px against the screenshot: chips, swatches, live code, Reset, close, the Your design swatch opening 3D, the signed-out save round trip, and the events.
 4. [ ] **Close out**: Result, Status done, readme. Update plan 11's design code decisions (deterministic code, no save needed), then resume plan 11.
 

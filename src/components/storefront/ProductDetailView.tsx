@@ -14,7 +14,7 @@ import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
 import { captureError, track } from "../../lib/analytics";
 import { nodeColors, type ShoeModel } from "./shoe-model";
 import type { ViewerFailure } from "./ShoeViewer";
-import { designNodeColors, fromStored, startColors, type PartColors } from "./customize-parts";
+import { decodeDesign, designNodeColors, encodeDesign, isChanged, modelZones, toStored, zoneColors, type Design } from "./customize-parts";
 import type { DesignInput } from "../../lib/saved-designs";
 import type { SwatchKind } from "./CustomizePanel";
 
@@ -125,64 +125,56 @@ export default function ProductDetailView(props: {
   const [mode3d, setMode3d] = useState(false);
   const [note3d, setNote3d] = useState<string | null>(null);
   const colorChoiceId = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.choiceId ?? null;
-  // Plan 10: Customize. `draft` is the shopper's part colors (kept when the panel closes, so reopening
-  // resumes it); `touched` is the parts they picked, so a colorway change re-bases only the others.
+  // Plans 10 + 12: Customize. `picks` is the swatch per zone (0/missing = the colorway's Original);
+  // the design always starts from the picked Color choice, so a colorway change keeps the changed parts.
+  // The picks survive closing the card, so Your design resumes them.
   const [customizing, setCustomizing] = useState(false);
-  const [draft, setDraft] = useState<PartColors | null>(null);
-  const touched = useRef<Set<string>>(new Set());
-  const start = useMemo(() => (props.model ? startColors(props.model, colorChoiceId) : {}), [props.model, colorChoiceId]);
-  useEffect(() => {
-    setDraft((cur) => {
-      if (!cur) return cur;
-      const next = { ...cur };
-      for (const k of Object.keys(start)) if (!touched.current.has(k)) next[k] = start[k];
-      return next;
-    });
-  }, [start]);
-  const changed = !!draft && Object.keys(draft).some((k) => draft[k] !== start[k]);
+  const [picks, setPicks] = useState<Record<string, number>>({});
+  const zones = useMemo(() => (props.model ? modelZones(props.model) : []), [props.model]);
+  const [activeZone, setActiveZone] = useState<string>("upper");
+  useEffect(() => { if (zones.length && !zones.includes(activeZone)) setActiveZone(zones[0]); }, [zones]); // eslint-disable-line react-hooks/exhaustive-deps
+  const design: Design = useMemo(() => ({ baseChoiceId: colorChoiceId, picks }), [colorChoiceId, picks]);
+  const designCode = props.model ? encodeDesign(props.model, design) : "";
+  const changed = isChanged(design);
   const colors3d = useMemo(() => {
     if (!props.model) return {};
-    return customizing && draft ? designNodeColors(props.model, draft) : nodeColors(props.model, colorChoiceId);
-  }, [props.model, colorChoiceId, customizing, draft]);
-  const openCustomize = () => {
-    if (!props.model || !mode3d) return;
-    track("customize_opened", { product_id: d.product?.id, product_slug: d.product?.slug, source: "button" });
-    setDraft((cur) => cur ?? { ...start });
-    setCustomizing(true);
+    return customizing ? designNodeColors(props.model, design) : nodeColors(props.model, colorChoiceId);
+  }, [props.model, colorChoiceId, customizing, design]);
+  const colorGroupId = d.optionGroups.find((g) => g.isColor)?.id;
+  /** Put a decoded design on the page: its colorway in the Color row, its picks in the card. */
+  const applyDesign = (dsg: Design) => {
+    if (colorGroupId && dsg.baseChoiceId && dsg.baseChoiceId !== colorChoiceId) d.selectOption(colorGroupId, dsg.baseChoiceId);
+    setPicks(dsg.picks);
   };
-  // The browser's color picker fires on every drag step: send part_color_changed once it settles.
-  const customTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pickPart = (part: string, hex: string, kind: SwatchKind) => {
-    const send = () => track("part_color_changed", { product_id: d.product?.id, product_slug: d.product?.slug, part, swatch: kind });
-    if (customTimer.current) clearTimeout(customTimer.current);
-    if (kind === "custom") customTimer.current = setTimeout(send, 800);
-    else send();
-    touched.current.add(part);
-    setDraft((cur) => ({ ...(cur ?? start), [part]: hex }));
+  const pickZone = (zone: string, index: number, kind: SwatchKind) => {
+    track("part_color_changed", { product_id: d.product?.id, product_slug: d.product?.slug, part: zone, swatch: kind });
+    setPicks((cur) => {
+      const next = { ...cur };
+      if (index > 0) next[zone] = index; else delete next[zone];
+      return next;
+    });
   };
-  const resetDraft = () => {
-    touched.current.clear();
-    setDraft({ ...start });
-  };
-  // Saving (plan 10): signed in → SavedDesigns; signed out → stash the draft and sign in, back here.
+  const resetDesign = () => setPicks({});
+  // Saving (plan 10): signed in → SavedDesigns; signed out → stash the design and sign in, back here.
   const member = useMember();
   const [designTitle, setDesignTitle] = useState("");
   const [savedId, setSavedId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [customizeNote, setCustomizeNote] = useState<string | null>(null);
-  useEffect(() => setSaveStatus((st) => (st === "saved" ? "idle" : st)), [draft, designTitle]);
+  useEffect(() => setSaveStatus((st) => (st === "saved" ? "idle" : st)), [designCode, designTitle]);
   const saveDraft = async (asNew: boolean) => {
-    if (!d.product || !draft) return;
+    if (!d.product || !props.model) return;
     setSaveStatus("saving");
     const colorChoice = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.choiceId === colorChoiceId);
     const input: DesignInput = {
       title: designTitle, productId: d.product.id, productSlug: d.product.slug, productName: d.product.name,
-      baseChoiceId: colorChoiceId ?? "", baseColor: colorChoice?.name ?? props.model?.madeFromColor ?? "", colors: draft,
+      baseChoiceId: colorChoiceId ?? "", baseColor: colorChoice?.name ?? props.model.madeFromColor ?? "",
+      designCode, colors: toStored(props.model, design),
     };
     try {
       const m = await import("../../lib/saved-designs");
       const id = await m.saveDesign(input, asNew ? null : savedId);
-      track("design_saved", { product_id: d.product.id, product_slug: d.product.slug, parts_changed: Object.keys(draft).filter((k) => draft[k] !== start[k]).length, is_update: !asNew && !!savedId });
+      track("design_saved", { product_id: d.product.id, product_slug: d.product.slug, parts_changed: Object.keys(picks).length, is_update: !asNew && !!savedId });
       setSavedId(id);
       if (!designTitle.trim()) setDesignTitle(`${d.product.name} design`);
       setSaveStatus("saved");
@@ -192,13 +184,13 @@ export default function ProductDetailView(props: {
     }
   };
   const signInToSave = async () => {
-    if (!d.product || !draft) return;
+    if (!d.product) return;
     const m = await import("../../lib/saved-designs");
-    m.stashDraft({ slug: d.product.slug, title: designTitle, colors: draft, savedId });
+    m.stashDraft({ slug: d.product.slug, title: designTitle, code: designCode, savedId });
     track("customize_sign_in_prompted", { product_id: d.product.id, product_slug: d.product.slug }, true);
     window.location.assign(`/login?returnTo=${encodeURIComponent(`/products/${d.product.slug}?customize=1`)}`);
   };
-  // Back from sign-in (?customize=1): reopen 3D + Customize with the stashed draft.
+  // Back from sign-in (?customize=1) or My designs (?design=<id>): reopen 3D + Customize with the design.
   const restored = useRef(false);
   useEffect(() => {
     if (restored.current || !d.product || !props.model) return;
@@ -206,26 +198,27 @@ export default function ProductDetailView(props: {
     const designId = params.get("design");
     if (!params.has("customize") && !designId) return;
     restored.current = true;
+    const model = props.model;
     const clearParams = () => {
       params.delete("customize");
       params.delete("design");
       history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
     };
     if (designId) {
-      // A saved design (My designs → Open): read it with the shopper's session (author-only).
+      // A saved design: read it with the shopper's session (author-only).
       void import("../../lib/saved-designs").then(async (m) => {
         try {
           const saved = await m.getMyDesign(designId);
+          const dsg = saved && saved.productId === d.product!.id ? decodeDesign(model, saved.designCode) : null;
           if (!saved || saved.productId !== d.product!.id) {
             setCustomizeNote(member.loggedIn || saved ? "That design isn't available for this shoe." : "Sign in to open your saved design.");
+          } else if (!dsg) {
+            setCustomizeNote("This design was made for an older version of the shoe, so it opens from the picked color.");
           } else {
-            const { colors, dropped } = fromStored(props.model!, saved.colors);
-            touched.current = new Set(Object.keys(colors));
-            setDraft({ ...start, ...colors });
+            applyDesign(dsg);
             setDesignTitle(saved.title);
             setSavedId(saved.id);
-            track("design_opened", { product_id: d.product!.id, product_slug: d.product!.slug, dropped_parts: dropped });
-            if (dropped) setCustomizeNote("Some parts of this design no longer exist on the shoe, so they use the picked color.");
+            track("design_opened", { product_id: d.product!.id, product_slug: d.product!.slug });
           }
         } catch (e) {
           // Signed out (or someone else's design): Wix refuses the read (WDE0027) — a sign-in prompt, not an error.
@@ -236,20 +229,20 @@ export default function ProductDetailView(props: {
             setCustomizeNote("Your saved design couldn't be opened. Try again from My designs.");
           }
         }
-        openFromLink("saved_design");
+        openCustomize("saved_design");
         clearParams();
       });
       return;
     }
     void import("../../lib/saved-designs").then((m) => {
       const stash = m.takeDraft(d.product!.slug);
-      if (stash) {
-        touched.current = new Set(Object.keys(stash.colors));
-        setDraft(stash.colors);
+      const dsg = stash ? decodeDesign(model, stash.code) : null;
+      if (stash && dsg) {
+        applyDesign(dsg);
         setDesignTitle(stash.title);
         setSavedId(stash.savedId);
       }
-      openFromLink("draft");
+      openCustomize("draft");
       clearParams();
     });
   }, [d.product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -257,24 +250,25 @@ export default function ProductDetailView(props: {
   const session3d = useRef<{ openedAt: number; interacted: boolean } | null>(null);
   const colorName = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.name;
   const base3d = () => ({ product_id: d.product?.id, product_slug: d.product?.slug });
-  const open3D = (trigger: "button" | "thumbnail" | "link") => {
+  const open3D = (trigger: "button" | "thumbnail") => {
     if (!props.model || mode3d) return;
     session3d.current = { openedAt: performance.now(), interacted: false };
     track("viewer_opened", { ...base3d(), trigger, color: colorName });
     setNote3d(null);
     setMode3d(true);
   };
-  /** A link (?customize / ?design) opens 3D with Customize already open. */
-  const openFromLink = (source: "saved_design" | "draft") => {
+  /** Open Customize (and 3D if it isn't open): the Customize button, the Your design swatch, or a link. */
+  function openCustomize(source: "button" | "swatch" | "saved_design" | "draft") {
     if (!props.model) return;
     track("customize_opened", { product_id: d.product?.id, product_slug: d.product?.slug, source });
-    session3d.current = { openedAt: performance.now(), interacted: false };
-    track("viewer_opened", { ...base3d(), trigger: "link", color: colorName });
-    setNote3d(null);
-    setMode3d(true);
-    setDraft((cur) => cur ?? { ...start });
+    if (!mode3d) {
+      session3d.current = { openedAt: performance.now(), interacted: false };
+      track("viewer_opened", { ...base3d(), trigger: source === "button" ? "button" : source === "swatch" ? "swatch" : "link", color: colorName });
+      setNote3d(null);
+      setMode3d(true);
+    }
     setCustomizing(true);
-  };
+  }
   const endSession3d = (beforeNavigation = false) => {
     const sess = session3d.current;
     if (!sess) return;
@@ -380,6 +374,33 @@ export default function ProductDetailView(props: {
   const perks: Perk[] = props.perks?.length ? [...props.perks, { title: "Secure Checkout", text: "Checkout secured by Wix", icon: "lock" }] : [];
   const recs = props.recommendations ?? [];
   const has3D = !!props.model;
+  // Plan 12: the Your design swatch (a pie of the design's colors) and the Customize card under Color.
+  const designPie = (() => {
+    if (!props.model) return "";
+    const cs = Object.values(zoneColors(props.model, design));
+    if (!cs.length) return "";
+    return `conic-gradient(${cs.map((c, i) => `${c} ${(i * 360) / cs.length}deg ${((i + 1) * 360) / cs.length}deg`).join(", ")})`;
+  })();
+  const yourDesign = props.model
+    ? {
+        active: customizing,
+        legend: `Your design (${designCode})`,
+        swatch: (
+          <button type="button" aria-label="Your design: customize this shoe" aria-pressed={customizing} title="Your design"
+            onClick={() => (customizing ? undefined : openCustomize("swatch"))}
+            className={`h-9 w-9 rounded-full border border-border ring-offset-2 ring-offset-background md:h-10 md:w-10 ${customizing ? "ring-2 ring-foreground" : ""}`}
+            style={{ background: designPie }} />
+        ),
+        below: customizing ? (
+          <Suspense fallback={<div className="mt-4 h-72 animate-pulse rounded-sm bg-secondary" aria-hidden="true" />}>
+            <CustomizePanel model={props.model} productName={p.name} zones={zones} design={design} code={designCode}
+              activeZone={activeZone} onZone={setActiveZone} onPick={pickZone} onReset={resetDesign} onClose={() => setCustomizing(false)}
+              changed={changed} note={customizeNote}
+              save={{ loggedIn: member.loggedIn, title: designTitle, onTitle: setDesignTitle, savedId, status: saveStatus, onSave: (asNew) => void saveDraft(asNew), onSignIn: () => void signInToSave() }} />
+          </Suspense>
+        ) : null,
+      }
+    : undefined;
   const thumbBtn = "aspect-square w-12 shrink-0 overflow-hidden rounded-sm border bg-surface md:w-full";
 
   return (
@@ -419,7 +440,7 @@ export default function ProductDetailView(props: {
                   <Icon name="photo" size={18} /> Photos
                 </button>
                 {!customizing && (
-                  <button type="button" onClick={openCustomize}
+                  <button type="button" onClick={() => openCustomize("button")}
                     className="flex items-center gap-2 rounded-full bg-foreground px-4 py-2 font-display text-base font-semibold text-background shadow-sm hover:bg-hover">
                     <Icon name="brush" size={18} /> Customize
                   </button>
@@ -477,14 +498,6 @@ export default function ProductDetailView(props: {
               )}
             </nav>
           )}
-          {customizing && props.model && draft && (
-            <Suspense fallback={<div className="h-64 animate-pulse rounded-sm bg-secondary" aria-hidden="true" />}>
-              <CustomizePanel model={props.model} productName={p.name} colors={draft} changed={changed}
-                onPick={pickPart} onReset={resetDraft} onDone={() => setCustomizing(false)} note={customizeNote}
-                save={{ loggedIn: member.loggedIn, title: designTitle, onTitle: setDesignTitle, savedId, status: saveStatus, onSave: (asNew) => void saveDraft(asNew), onSignIn: () => void signInToSave() }} />
-            </Suspense>
-          )}
-          <div hidden={customizing}>
           {props.mainCategory && <p className="hidden text-sm text-muted-foreground md:block">{props.mainCategory.name} shoe</p>}
           {(p.ribbons.length > 0 || has3D) && (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -505,8 +518,7 @@ export default function ProductDetailView(props: {
           {p.discountNames.length > 0 && <p className="mt-1 text-sm font-medium text-brand-text">{p.discountNames.join(" · ")}</p>}
 
           <div className="mt-4 md:mt-7">
-            <OptionPicker detail={d} appearance="design" />
-          </div>
+            <OptionPicker detail={d} appearance="design" colorExtra={yourDesign} />
           </div>
         </div>
       </div>

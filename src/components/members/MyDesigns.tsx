@@ -4,12 +4,8 @@
 import { useEffect, useState } from "react";
 import { deleteDesign, listMyDesigns, type SavedDesign } from "../../lib/saved-designs";
 import { captureError, track } from "../../lib/analytics";
+import { storedSwatches } from "../storefront/customize-parts";
 
-function swatches(colors: unknown): string[] {
-  return (Array.isArray(colors) ? colors : [])
-    .map((c) => (c as { color?: unknown })?.color)
-    .filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c));
-}
 
 export default function MyDesigns() {
   const [designs, setDesigns] = useState<SavedDesign[] | null>(null);
@@ -64,9 +60,10 @@ export default function MyDesigns() {
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {d.productName}
                 {d.baseColor && <> · from {d.baseColor}</>}
+                {d.designCode && <> · <span className="font-semibold text-foreground">{d.designCode}</span></>}
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Colors">
-                {swatches(d.colors).map((hex, i) => (
+                {storedSwatches(d.colors).map((hex, i) => (
                   <span key={i} title={hex} className="h-6 w-6 rounded-full border border-border" style={{ background: hex }} />
                 ))}
               </div>

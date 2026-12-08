@@ -2,7 +2,7 @@
 // Members insert; only the member who created a row can read, update or remove it.
 //   node scripts/seed/saved-designs.mjs <wix-headless-templates dir>
 // Calls copied from wix-manage cms/cms-schema-management.md ("Get a Collection", "Create a New
-// Collection", the role table). Auth is the kit's makeCtx() (token never printed). Idempotent: an
+// Collection", "Add a Field to Existing Collection", the role table). Auth is the kit's makeCtx() (token never printed). Idempotent: an
 // existing collection is reported, not recreated.
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -45,6 +45,7 @@ try {
           { key: "productName", displayName: "Product", type: "TEXT" },
           { key: "baseChoiceId", displayName: "Started from (choice id)", type: "TEXT" },
           { key: "baseColor", displayName: "Started from (color)", type: "TEXT" },
+          { key: "designCode", displayName: "Design code", type: "TEXT" },
           { key: "colors", displayName: "Part colors", type: "ARRAY" },
         ],
         permissions: { insert: "SITE_MEMBER", update: "SITE_MEMBER_AUTHOR", remove: "SITE_MEMBER_AUTHOR", read: "SITE_MEMBER_AUTHOR" },
@@ -53,5 +54,13 @@ try {
   });
   created = true;
 }
-const { collection } = await req(`/wix-data/v2/collections/${COLLECTION}`, { method: "GET" });
+// Plan 12: the self-describing design code. Added to a collection made before it ("Add a Field to
+// Existing Collection" in the same recipe).
+let { collection } = await req(`/wix-data/v2/collections/${COLLECTION}`, { method: "GET" });
+if (!collection.fields.some((f) => f.key === "designCode")) {
+  await req("/wix-data/v2/collections/create-field", {
+    body: { dataCollectionId: COLLECTION, field: { key: "designCode", displayName: "Design code", type: "TEXT", description: "The design's self-describing code, e.g. JS1-0A30 (plan 12)" } },
+  });
+  ({ collection } = await req(`/wix-data/v2/collections/${COLLECTION}`, { method: "GET" }));
+}
 console.log(JSON.stringify({ created, id: collection.id, permissions: collection.permissions, fields: collection.fields.filter((f) => !f.key.startsWith("_")).map((f) => `${f.key}:${f.type}`) }, null, 2));

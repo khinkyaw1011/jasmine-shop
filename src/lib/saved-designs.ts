@@ -4,7 +4,6 @@
 // Loaded with a dynamic import, so @wix/data stays out of the product page chunk until it's needed.
 import { getItemById, insertItem, patchItemFields, queryItems, removeItem } from "../wix/cms/items";
 import type { CmsItem } from "../wix/cms/types";
-import { toStored, type PartColors } from "../components/storefront/customize-parts";
 
 export const COLLECTION = "SavedDesigns";
 
@@ -16,7 +15,9 @@ export interface SavedDesign {
   productName: string;
   baseChoiceId: string;
   baseColor: string;
-  /** Raw stored `{ part, color }[]`; read it with fromStored(model, colors). */
+  /** The self-describing design code (plan 12); decodeDesign(model, code) reads it back. */
+  designCode: string;
+  /** Readable `{ part, color }[]` for the dashboard and swatch lists. */
   colors: unknown;
   updated: string | null;
 }
@@ -29,6 +30,7 @@ const toDesign = (i: CmsItem): SavedDesign => ({
   productName: String(i.productName ?? ""),
   baseChoiceId: String(i.baseChoiceId ?? ""),
   baseColor: String(i.baseColor ?? ""),
+  designCode: String(i.designCode ?? ""),
   colors: i.colors,
   updated: (i._updatedDate as string | undefined) ?? null,
 });
@@ -50,12 +52,13 @@ export interface DesignInput {
   productName: string;
   baseChoiceId: string;
   baseColor: string;
-  colors: PartColors;
+  designCode: string;
+  colors: { part: string; color: string }[];
 }
 
 /** Insert (no id) or update the named fields of an existing design. Returns its id. */
 export async function saveDesign(input: DesignInput, id?: string | null): Promise<string> {
-  const data = { ...input, title: input.title.trim() || `${input.productName} design`, colors: toStored(input.colors) };
+  const data = { ...input, title: input.title.trim() || `${input.productName} design` };
   if (id) return (await patchItemFields(COLLECTION, id, data))._id;
   return (await insertItem(COLLECTION, data))._id;
 }
@@ -68,7 +71,8 @@ export async function deleteDesign(id: string): Promise<void> {
 export interface DesignDraft {
   slug: string;
   title: string;
-  colors: PartColors;
+  /** The design code (plan 12). */
+  code: string;
   savedId: string | null;
 }
 const DRAFT_KEY = "jasmine:design-draft";
