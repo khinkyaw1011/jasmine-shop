@@ -1,6 +1,6 @@
 # 10 · Customize: recolor each part in 3D, and save designs to the shopper's account
 
-Status: approved
+Status: done (signed-in checks pending)
 
 Request: "When a shoe is shown in 3D on the product page, add a Customize option there where shoppers change the color of each part the model has, starting from the color they picked. Signed in shoppers can save the design to their account and open it again later. Use our design system, since there is no design for this panel."
 
@@ -73,7 +73,7 @@ A signed-in shopper can name and **save** the design to their account. Their sav
 4. [x] **Save and sign in**: name field, Save, Save as new, the signed-out draft and `returnTo`. (check: `npm run check`.) Commit.
 5. [x] **Open again**: "My designs" on My account, `?design=<id>` and `?customize=1` on the product page, Delete. (check: `npm run check`.) Commit.
 6. [x] **Tracking**: the 6 events, `captureError`, and `.posthog-events.json`. Commit.
-7. [ ] **Verify on the preview** (Playwright, Chrome with WebGL, a test member account you sign in with):
+7. [~] **Verify on the preview** (Playwright, Chrome with WebGL, a test member account you sign in with):
    - recolor two parts and see it in the screenshot;
    - Reset;
    - signed out, Save goes to sign in and comes back with the draft;
@@ -82,7 +82,7 @@ A signed-in shopper can name and **save** the design to their account. Their sav
    - delete;
    - the events;
    - screenshots at 1440px and 390px.
-8. [ ] **Close out**: Result, Status done, readme.
+8. [x] **Close out**: Result, Status done, readme.
 
 ## Files
 
@@ -113,4 +113,21 @@ A signed-in shopper can name and **save** the design to their account. Their sav
 
 ## Result
 
-_To be filled in at close-out._
+Built on 2026-12-08. Everything that doesn't need a signed-in shopper was verified on the preview. The signed-in checks are pending, because sign-up now asks for an emailed code, so I couldn't create a test member (see below).
+
+- **Customize**: in 3D, a **Customize** button (beside Photos) opens the panel in the buy column's place, with the breadcrumb "… / Jasmine Court 1 Retro / Customize". The product name shows the **Customizable** badge when the shoe has a model.
+  - It lists each labelled part: 3 to 7 per shoe, with all 12 models checked (Court 1 Retro: Midsole and outsole, Side panels and collar, Laces, Heel overlay, Perforated toe box, Toe and eyestay overlay).
+  - Each part offers the shoe's own colors (named by colorway and zone, e.g. "Team Red / White accent"), the design system palette, and a custom color picker.
+  - Picks recolor the 3D shoe live: blue side panels and a red sole, checked in a screenshot.
+  - **Reset** returns to the picked colorway. **Done** brings back the buy column, and reopening resumes the draft.
+- **Code split**: `CustomizePanel` is its own chunk, requested only on the first Customize click. The CMS code loads only on save or open.
+- **Signed out**: the panel shows "Sign in to save". It keeps the draft and goes to `/login?returnTo=/products/<slug>?customize=1`, and coming back reopens 3D and Customize with the draft (the orange laces were kept).
+  - `?design=<id>` while signed out shows "Sign in to open your saved design."
+  - My account shows the sign-in gate and no designs.
+- **Privacy**: `SavedDesigns` lets members insert, and only the author read, update or remove. An anonymous read was refused by Wix (`WDE0027`).
+- **Tracking**: `customize_opened` (source button, draft or saved_design), `part_color_changed` (part, swatch), `customize_sign_in_prompted` (beacon), `design_saved`, `design_opened`, `design_deleted`. The first three were seen with every PostHog POST returning 200. The others need sign-in.
+- **Phones**: at 390px the panel sits under the 3D band, with no overflow.
+- **Not verified yet** (needs a member that can sign in): save, Save as new, My designs listing, Open, Delete, and a second member not seeing the first member's designs. The code paths are built and type-checked.
+- Findings:
+  - Sign-up now stops at an email verification code. The plan 03 reCAPTCHA block is gone. A throwaway sign-up (`jasmine.preview.test+1796699318811@example.com`) is left pending verification. You may want to delete that contact.
+  - The first fallback test showed a refused read reported as an error. It's now treated as a sign-in prompt and isn't sent to error tracking.

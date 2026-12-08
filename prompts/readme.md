@@ -11,4 +11,4 @@
 | 07 | [Product page from the design, with view and add-to-cart tracking](07-product-page.md) | done |
 | 08 | [3D models in Wix Media and the ProductModels CMS collection](08-3d-models.md) | done |
 | 09 | [3D view on the product page, with viewer tracking and error reporting](09-3d-viewer.md) | done |
-| 10 | [Customize: recolor each part in 3D, and save designs to the account](10-customize.md) | approved |
+| 10 | [Customize: recolor each part in 3D, and save designs to the account](10-customize.md) | done (signed-in checks pending) |
