@@ -10,7 +10,7 @@ import ProductTile from "./ProductTile";
 import { Ribbon } from "./ProductCard";
 import { imgAttrs } from "../../wix/media";
 import type { ProductDetail, ProductSummary } from "../../wix/storefront/types";
-import { track } from "../../lib/analytics";
+import { captureError, track } from "../../lib/analytics";
 import { nodeColors, type ShoeModel } from "./shoe-model";
 import type { ViewerFailure } from "./ShoeViewer";
 
@@ -118,19 +118,59 @@ export default function ProductDetailView(props: {
   const [note3d, setNote3d] = useState<string | null>(null);
   const colorChoiceId = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.choiceId ?? null;
   const colors3d = useMemo(() => (props.model ? nodeColors(props.model, colorChoiceId) : {}), [props.model, colorChoiceId]);
-  const open3D = (_trigger: "button" | "thumbnail") => {
+  // One viewer session per open (tracking): when it opened, and whether the shopper turned or zoomed it.
+  const session3d = useRef<{ openedAt: number; interacted: boolean } | null>(null);
+  const colorName = d.optionGroups.find((g) => g.isColor)?.choices.find((c) => c.selected)?.name;
+  const base3d = () => ({ product_id: d.product?.id, product_slug: d.product?.slug });
+  const open3D = (trigger: "button" | "thumbnail") => {
     if (!props.model || mode3d) return;
+    session3d.current = { openedAt: performance.now(), interacted: false };
+    track("viewer_opened", { ...base3d(), trigger, color: colorName });
     setNote3d(null);
     setMode3d(true);
   };
+  const endSession3d = (beforeNavigation = false) => {
+    const sess = session3d.current;
+    if (!sess) return;
+    session3d.current = null;
+    track("viewer_closed", { ...base3d(), duration_ms: Math.round(performance.now() - sess.openedAt), interacted: sess.interacted }, beforeNavigation);
+  };
   const close3D = () => {
     if (!mode3d) return;
+    endSession3d();
     setMode3d(false);
   };
-  const failed3D = (_reason: ViewerFailure, _error: Error) => {
+  const loaded3D = () => {
+    const sess = session3d.current;
+    track("viewer_loaded", { ...base3d(), load_ms: sess ? Math.round(performance.now() - sess.openedAt) : undefined, model_bytes: props.model?.bytes });
+  };
+  const interacted3D = () => {
+    const sess = session3d.current;
+    if (!sess || sess.interacted) return;
+    sess.interacted = true;
+    track("viewer_interacted", base3d());
+  };
+  const failed3D = (reason: ViewerFailure, error: Error) => {
+    session3d.current = null;
+    track("viewer_failed", { ...base3d(), reason });
+    captureError(error, { product_slug: d.product?.slug, model_url: props.model?.url, stage: reason });
     setMode3d(false);
     setNote3d(NOTE_3D_FAILED);
   };
+  // A color pick while the viewer is open (the model recolors through colors3d).
+  const lastColor = useRef(colorChoiceId);
+  useEffect(() => {
+    if (lastColor.current === colorChoiceId) return;
+    lastColor.current = colorChoiceId;
+    if (mode3d) track("viewer_color_changed", { ...base3d(), color: colorName });
+  }, [colorChoiceId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Leaving the page with the viewer open still closes the session (beacon).
+  useEffect(() => {
+    if (!mode3d) return;
+    const onHide = () => endSession3d(true);
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, [mode3d]); // eslint-disable-line react-hooks/exhaustive-deps
   // Top of the purchase funnel: once per product shown (not per variant pick).
   const viewedId = d.product?.id;
   useEffect(() => {
@@ -204,7 +244,7 @@ export default function ProductDetailView(props: {
               <div className="aspect-square h-[32vh] max-w-full md:h-full md:w-full">
                 <Suspense fallback={<span className="absolute inset-0 m-auto h-8 w-8 animate-spin rounded-full border-2 border-border border-t-foreground" aria-hidden="true" />}>
                   <ShoeViewer model={props.model} colors={colors3d} label={`${p.name} in 3D${colorway && colorGroup?.choices.some((c) => c.selected) ? `, ${colorway}` : ""}. Drag to turn, scroll or pinch to zoom.`}
-                    onFailed={failed3D} />
+                    onLoaded={loaded3D} onFailed={failed3D} onInteract={interacted3D} />
                 </Suspense>
               </div>
             ) : "src" in primaryImg ? (
