@@ -1,14 +1,14 @@
 // Header cart icon with a live count badge — mount once in your header, as-is.
-// Opens the CartDrawer (mount that once too, anywhere in the page).
+// Jasmine (plan 11): the icon goes to the cart page (/cart); the CartDrawer stays as the
+// confirmation that opens after Add to Cart.
 import { useCart } from "../../hooks/storefront/useCart";
 
 export default function CartButton() {
-  const { itemCount, openCart } = useCart();
+  const { itemCount } = useCart();
   return (
-    <button
-      type="button"
+    <a
+      href="/cart"
       aria-label={`Cart, ${itemCount} items`}
-      onClick={openCart}
       className="relative inline-flex items-center p-1.5 text-foreground transition-opacity hover:opacity-70"
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -21,6 +21,6 @@ export default function CartButton() {
           {itemCount}
         </span>
       )}
-    </button>
+    </a>
   );
 }

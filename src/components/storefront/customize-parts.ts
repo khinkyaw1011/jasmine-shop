@@ -102,3 +102,15 @@ export function storedSwatches(colors: unknown): string[] {
     .map((c) => (c as { color?: unknown })?.color)
     .filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c));
 }
+
+/** The product's free-text field that carries a design code to the cart and the order (plan 11). */
+export const DESIGN_CODE_FIELD = "Design code";
+
+/** The design code in a cart or order line's "Label: value" description lines, or null. */
+export function designCodeIn(lines: string[]): string | null {
+  for (const l of lines) {
+    const m = /^design code:\s*(\S+)/i.exec(l.trim());
+    if (m) return m[1].toUpperCase();
+  }
+  return null;
+}

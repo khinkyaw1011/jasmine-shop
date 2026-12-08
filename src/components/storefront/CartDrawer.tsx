@@ -231,6 +231,10 @@ export default function CartDrawer() {
             >
               {busy ? "One moment…" : "Continue to secure checkout"}
             </button>
+            {/* Jasmine (plan 11): the drawer is the add-to-cart confirmation; the full cart is a page. */}
+            <a href="/cart" className="mt-2 flex w-full items-center justify-center rounded-control border border-foreground py-3 text-sm font-semibold text-foreground no-underline transition-colors hover:bg-secondary">
+              View cart
+            </a>
           </div>
         )}
       </aside>

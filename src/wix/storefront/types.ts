@@ -248,6 +248,10 @@ export interface FacetData {
 export interface CartLine {
   /** The cart line id — what update/remove take (NOT the product id). */
   lineItemId: string;
+  /** Jasmine (plan 11): the catalog product id (catalogReference.catalogItemId); "" when absent. */
+  productId: string;
+  /** Jasmine (plan 11): the product's slug, joined from the catalog with the image; "" until known. */
+  productSlug: string;
   productName: string;
   quantity: number;
   /** Per-unit price, formatted. */

@@ -39,7 +39,7 @@ export default function ProductTile({
   product: ProductSummary;
   index: number;
   list: TileList;
-  page: "home" | "explore" | "product";
+  page: "home" | "explore" | "product" | "cart";
   sizes: string;
   categorySlug?: string;
 }) {

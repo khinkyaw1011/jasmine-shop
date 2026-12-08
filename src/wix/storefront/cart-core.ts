@@ -73,6 +73,8 @@ export function toLine(raw: Raw, currency: string, imgSrc: ImgSrc): CartLine {
   const url = raw.attributes?.url;
   return {
     lineItemId: rawId(raw), // the LINE id — what update/remove take, never the product id
+    productId: raw.source?.catalogReference?.catalogItemId ?? "", // Jasmine (plan 11)
+    productSlug: "", // Jasmine (plan 11): filled with the image join in cart.ts
     productName: translated(raw.name),
     quantity,
     unitPrice: formatMoney(raw.pricing?.unitPrice, currency),
@@ -174,7 +176,12 @@ export function addOptions({ variantId, optionChoices, modifierChoices, customTe
 /** The application error code of an SDK or REST failure (`details.applicationError.code`), if any. */
 export function errorCode(err: unknown): string | undefined {
   const e = err as Raw | null | undefined;
-  const code = e?.details?.applicationError?.code ?? e?.code;
+  let code = e?.details?.applicationError?.code ?? e?.code;
+  // Jasmine (plan 11): the SDK can deliver the details only as JSON inside `message` (seen live on
+  // an unknown coupon: {"message": …, "details": {"applicationError": {"code": "INVALID_COUPON_CODE"}}}).
+  if (typeof code !== "string" && typeof e?.message === "string" && e.message.trimStart().startsWith("{")) {
+    try { code = JSON.parse(e.message)?.details?.applicationError?.code; } catch { /* not JSON */ }
+  }
   return typeof code === "string" ? code : undefined;
 }
 
@@ -183,6 +190,8 @@ const CART_ERRORS: Record<string, string> = {
   ITEM_NOT_FOUND_IN_CATALOG: "This item is no longer available.",
   INSUFFICIENT_INVENTORY: "This item is now out of stock.",
   ERROR_COUPON_DOES_NOT_EXIST: "That code doesn't exist. Check it and try again.",
+  INVALID_COUPON_CODE: "That code doesn't exist. Check it and try again.", // Jasmine (plan 11): the live code
+
   ERROR_COUPON_EXPIRED: "That code has expired.",
   ERROR_COUPON_NOT_APPLICABLE: "That code doesn't apply to this cart.",
 };

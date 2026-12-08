@@ -83,7 +83,7 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 
 1. [x] **Design code field**: wix-manage read of the 12 products' modifiers; add the field where missing. (check: all 12 have "Design code", 20 characters.) Commit the script.
 2. [x] **Design codes on designs** (done in plan 12): `designCode` on `SavedDesigns` (schema script), generated at save. (check: `npm run check`; GET collection shows the field.) Commit.
-3. [ ] **Cart page**: `/cart` from the design on `useCart`. The bag icon links to `/cart`, and the drawer gets "View cart". (check: `npm run check`, `npm run build`.) Commit.
+3. [x] **Cart page**: `/cart` from the design on `useCart`. The bag icon links to `/cart`, and the drawer gets "View cart". (check: `npm run check`, `npm run build`.) Commit.
 4. [ ] **Checkout and thank-you**: the redirect callbacks, `/api/order`, and `/thank-you`. (check: `npm run check`; the redirect URL carries the thank-you and cart URLs.) Commit.
 5. [ ] **Custom design to cart**: Add to Cart carries the code while customizing (`setModifier`), the cart line label with swatches, and the hidden manual field. (check: `npm run check`.) Commit.
 6. [ ] **Past orders**: `/api/my-orders` and `MyOrders` on My account. (check: `npm run check`; 401 when signed out.) Commit.

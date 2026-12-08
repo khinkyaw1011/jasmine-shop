@@ -50,16 +50,18 @@ async function loud<T>(op: () => Promise<T>): Promise<T> {
 // The V2 cart does NOT return line-item images (attributes.image is typed but comes back
 // absent — verified against a live cart), so images are joined from the catalog by the
 // line's catalogItemId and cached for the session.
-const lineImageCache = new Map<string, string>();
+// Jasmine (plan 11): the same join also fills each line's productSlug (links, design decoding).
+const lineImageCache = new Map<string, { url: string; slug: string }>();
 async function fillLineImages(cart: Cart, raws: Raw[]): Promise<void> {
   const wanted = new Map<string, number[]>(); // productId -> line indexes
   raws.forEach((raw, i) => {
-    if (cart.lines[i].imageUrl) return;
+    if (cart.lines[i].imageUrl && cart.lines[i].productSlug) return;
     const pid = raw.source?.catalogReference?.catalogItemId;
     if (!pid) return;
     const cached = lineImageCache.get(pid);
     if (cached !== undefined) {
-      cart.lines[i].imageUrl = cached;
+      cart.lines[i].imageUrl ||= cached.url;
+      cart.lines[i].productSlug = cached.slug;
       return;
     }
     wanted.set(pid, [...(wanted.get(pid) ?? []), i]);
@@ -68,9 +70,12 @@ async function fillLineImages(cart: Cart, raws: Raw[]): Promise<void> {
   try {
     const res = await productsApi.queryProducts().in("_id", [...wanted.keys()]).find();
     for (const p of (res.items ?? []) as Raw[]) {
-      const url = imgSrc(p.media?.main, 300, 300);
-      lineImageCache.set(rawId(p), url);
-      for (const i of wanted.get(rawId(p)) ?? []) cart.lines[i].imageUrl = url;
+      const entry = { url: imgSrc(p.media?.main, 300, 300), slug: typeof p.slug === "string" ? p.slug : "" };
+      lineImageCache.set(rawId(p), entry);
+      for (const i of wanted.get(rawId(p)) ?? []) {
+        cart.lines[i].imageUrl ||= entry.url;
+        cart.lines[i].productSlug = entry.slug;
+      }
     }
   } catch {
     /* images are a nicety — the cart stays correct without them */

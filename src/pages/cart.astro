@@ -1,0 +1,30 @@
+---
+// The cart page (plan 11, design `wix-cart.png`). The cart itself is live in the island (the kit's
+// Wix cart, per visitor); the server reads only what's the same for everyone: the perk rows
+// (HomePromos, Wix CMS) and a pool of shoes for You Might Also Like (the island drops any already
+// in the cart and shows 4). Each read fails on its own.
+import SiteLayout from "../layouts/SiteLayout.astro";
+import CartView from "../components/storefront/CartView";
+import { fetchProducts } from "../wix/storefront/catalog";
+import { queryItems } from "../wix/cms/items";
+import type { ProductSummary } from "../wix/storefront/types";
+import type { Perk } from "../components/storefront/ProductDetailView";
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const [perkRes, recRes] = await Promise.allSettled([
+  queryItems("HomePromos", {
+    filters: [{ field: "active", op: "eq", value: true }, { field: "placement", op: "eq", value: "perk" }],
+    sort: [{ field: "order", direction: "asc" }],
+    limit: 10,
+  }),
+  fetchProducts({ limit: 12 }),
+]);
+const perks: Perk[] =
+  perkRes.status === "fulfilled"
+    ? perkRes.value.items.filter((r) => str(r.title)).map((r) => ({ title: str(r.title), text: str(r.text), icon: str(r.icon) }))
+    : [];
+const recommendations: ProductSummary[] = recRes.status === "fulfilled" ? recRes.value : [];
+---
+<SiteLayout title="Your cart">
+  <CartView client:load perks={perks} recommendations={recommendations} />
+</SiteLayout>
