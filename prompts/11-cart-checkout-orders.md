@@ -88,7 +88,7 @@ A shopper who customized a shoe can **add that design to the cart**. The cart li
 5. [x] **Custom design to cart**: Add to Cart carries the code while customizing (`setModifier`), the cart line label with swatches, and the hidden manual field. (check: `npm run check`.) Commit.
 6. [x] **Past orders**: `/api/my-orders` and `MyOrders` on My account. (check: `npm run check`; 401 when signed out.) Commit.
 7. [x] **Paid-order event**: scaffold with `npm run generate`, then the handler that posts `order_paid` to PostHog. (check: `npm run check`, `npm run build`.) Commit.
-8. [ ] **Tracking**: browser events and `.posthog-events.json`. Commit.
+8. [x] **Tracking**: browser events and `.posthog-events.json`. Commit.
 9. [ ] **Verify**:
    - on the preview: the cart page against the design at 1440px and 390px; quantity, remove and promo code; Checkout lands on Wix's checkout with our return URLs; the endpoints refuse a signed-out or wrong caller; the events;
    - a real order: needs your test order, see Risks;
